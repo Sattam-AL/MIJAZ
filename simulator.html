@@ -138,6 +138,9 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
 .res b{color:var(--stage-ink)}
 .normal{display:flex;flex-direction:column;gap:18px}
 
+.sim:fullscreen{border-radius:0;padding:24px;align-content:center;overflow:auto}
+.sim:fullscreen .sig canvas{height:220px}
+.sim:fullscreen .screen{height:640px}
 .below{padding:48px 0 24px}
 .below .g3 p{color:var(--ink-2);font-size:15.5px;margin-top:6px}
 .below h3{font-size:18px}
@@ -171,6 +174,7 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-primary" id="demoBtn" aria-pressed="false">تشغيل العرض التلقائي</button>
+      <button class="btn btn-ghost" id="fsBtn">وضع العرض</button>
       <button class="btn btn-ghost" id="resetBtn">إعادة الضبط</button>
     </div>
   </div>
@@ -206,6 +210,7 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
           <label class="toggle">رعشة أثناء الراحة <input type="checkbox" id="restT" checked></label>
           <label class="toggle">حركات لا إرادية تلقائية <input type="checkbox" id="autoT"></label>
           <label class="toggle">اهتزاز الجوال <input type="checkbox" id="hapt" checked></label>
+          <label class="toggle">صوت الاهتزاز <input type="checkbox" id="snd" checked></label>
         </div>
         <div style="display:grid;gap:10px" id="calibrate">
           <h3 style="margin:0">المعايرة الشخصية</h3>
@@ -337,14 +342,14 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
 <footer id="foot"></footer>
 
 <script type="module">
-import { vibrate, setHaptics, reduceMotion } from './assets/js/common.js';
+import { vibrate, setHaptics, setSound, reduceMotion } from './assets/js/common.js';
 import { MotionSim, TraceView, features, classify, decide, FS, EPISODES } from './assets/js/signal.js';
 import { mountBracelet } from './assets/js/bracelet3d.js';
 
 const $ = id => document.getElementById(id);
 const sim = new MotionSim({ tremorAmp: 0.35, tremorFreq: 5.5 });
 const view = new TraceView($('trace'), { seconds: 5 });
-const b = mountBracelet($('b3d'), { controls: true, tilt: 0.5, distance: 4.5 });
+const b = mountBracelet($('b3d'), { controls: true, tilt: 0.5, distance: 4.5, intro: true });
 
 const S = { cmd: 'lamp', calib: null, lamp: false, door: false, pending: null, counts: { accept: 0, confirm: 0, reject: 0 }, auto: false, demo: false, idle: 0, nextAuto: 5 };
 const INTENDED = { intent: true, intentTremor: true, tremor: false, ambiguous: false, bump: false };
@@ -361,6 +366,7 @@ bindRange('gain', 'gainOut', v => sim.p.gestureGain = v / 100, v => v + '%');
 $('restT').onchange = e => sim.p.restTremor = e.target.checked;
 $('autoT').onchange = e => S.auto = e.target.checked;
 $('hapt').onchange = e => setHaptics(e.target.checked);
+$('snd').onchange = e => setSound(e.target.checked);
 document.querySelectorAll('.act').forEach(btn => btn.addEventListener('click', () => start(btn.dataset.ep)));
 document.addEventListener('keydown', e => { if (e.target.matches('input,textarea')) return; const map = { '1': 'intent', '2': 'intentTremor', '3': 'tremor', '4': 'ambiguous', '5': 'bump' }; if (map[e.key]) start(map[e.key]); });
 
@@ -546,6 +552,7 @@ const DEMO = [['lamp', 'intent'], ['lamp', 'tremor'], ['lamp', 'ambiguous'], ['l
 let di = 0;
 $('demoBtn').onclick = () => { S.demo = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo); $('demoBtn').textContent = S.demo ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'; S.idle = 1.2; };
 $('resetBtn').onclick = () => location.reload();
+$('fsBtn').onclick = () => { const el = $('sim'); if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };
 
 // ---------- main loop ----------
 let last = performance.now(), acc = 0;
@@ -558,7 +565,7 @@ function loop(now) {
     if (S.demo && S.idle > 2.6) { const [cmd, ep] = DEMO[di++ % DEMO.length]; setCmd(cmd); start(ep); }
     else if (S.auto && !S.demo && S.idle > S.nextAuto) { S.nextAuto = 4 + Math.random() * 4; start(Math.random() < 0.7 ? 'tremor' : 'bump'); }
   }
-  view.draw(sim);
+  view.draw(sim); b.setMotion(sim.imu[(sim.head - 1 + sim.n) % sim.n]);
   requestAnimationFrame(loop);
 }
 sim.advance(2); requestAnimationFrame(loop);

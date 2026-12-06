@@ -88,6 +88,19 @@
   .explore .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:520px){.cmp{grid-template-columns:1fr}.explore .grid{grid-template-columns:1fr}.prow{grid-template-columns:96px 1fr}.prow .play{grid-column:1/-1}}
+
+.day{position:relative}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;position:relative}
+.track::before{content:"";position:absolute;top:31px;right:4%;left:4%;height:2px;background:linear-gradient(270deg,var(--violet-2),var(--line))}
+.moment{position:relative;display:grid;gap:12px}
+.moment .time{justify-self:start;position:relative;z-index:1;background:var(--paper);border:1.5px solid var(--violet-2);color:var(--violet);font-weight:600;font-size:14px;padding:6px 14px;border-radius:999px;margin-top:16px}
+.moment .scene{background:var(--stage);border-radius:var(--r-md);overflow:hidden;aspect-ratio:4/3}
+.moment .scene svg{width:100%;height:100%}
+.moment h3{font-size:18px}
+.moment p{color:var(--ink-2);font-size:15px}
+.moment .chip{justify-self:start}
+@media (max-width:980px){.track{grid-template-columns:repeat(2,minmax(0,1fr))}.track::before{display:none}}
+@media (max-width:560px){.track{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -213,6 +226,34 @@
   </div>
 </section>
 
+<section class="sec day">
+  <div class="wrap">
+    <div class="sec-head"><h2>يوم مع مَجاز</h2><p class="lead">أربع لحظات من يوم واحد توضّح كيف يقرر السوار: ينفّذ ما يُقصد، ويتجاهل ما لا يُقصد، ويتأكد قبل الأوامر الحساسة.</p></div>
+    <div class="track">
+      <div class="moment">
+        <span class="time">الصباح</span>
+        <div class="scene"><svg viewBox="0 0 240 180" style="direction:ltr"><defs><radialGradient id="dl" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#FFD978" stop-opacity=".6"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient></defs><polygon points="96,58 144,58 200,170 40,170" fill="url(#dl)"/><line x1="120" y1="0" x2="120" y2="34" stroke="#A49DCC" stroke-width="2"/><path d="M100 58 L108 34 H132 L140 58Z" fill="#3b2f78" stroke="#8B6CF0"/><circle cx="120" cy="62" r="7" fill="#FFE08A"/><line x1="0" y1="150" x2="240" y2="150" stroke="#2E2560"/><path d="M168 148 C176 128 186 120 196 112" stroke="#B9A6FF" stroke-width="10" stroke-linecap="round" fill="none"/><rect x="176" y="118" width="18" height="10" rx="3" fill="#17122e" stroke="#19C08F" stroke-width="1.5" transform="rotate(-35 185 123)"/></svg></div>
+        <h3>رفع الرسغ لتشغيل الإضاءة</h3><p>حركة مقصودة بثقة عالية، فتُضاء الغرفة ويهتز السوار نبضة قبول واحدة.</p><span class="chip go">تم التنفيذ</span>
+      </div>
+      <div class="moment">
+        <span class="time">الضحى</span>
+        <div class="scene"><svg viewBox="0 0 240 180" style="direction:ltr"><line x1="0" y1="150" x2="240" y2="150" stroke="#2E2560"/><path d="M98 80 h44 l-6 60 h-32z" fill="#2a2058" stroke="#8B6CF0" stroke-width="1.5"/><path d="M142 92 c16 0 16 26 0 26" fill="none" stroke="#8B6CF0" stroke-width="1.5"/><path d="M108 70 c4-8-4-12 0-20 M122 70 c4-8-4-12 0-20" stroke="#A49DCC" fill="none" stroke-width="1.5"/><path d="M60 110 l6-6 6 6 6-6 6 6 M156 110 l6-6 6 6 6-6 6 6" stroke="#F0506E" fill="none" stroke-width="2"/><rect x="100" y="140" width="40" height="8" rx="3" fill="#17122e" stroke="#F0506E" stroke-width="1.5"/></svg></div>
+        <h3>رعشة أثناء حمل كوب</h3><p>إيقاع منتظم بلا انقباض إرادي واضح، فيتجاهل السوار الحركة ولا يُنفَّذ أي أمر.</p><span class="chip stop">لم يُنفَّذ</span>
+      </div>
+      <div class="moment">
+        <span class="time">الظهر</span>
+        <div class="scene"><svg viewBox="0 0 240 180" style="direction:ltr"><rect x="92" y="34" width="56" height="104" rx="12" fill="#1D1545" stroke="#8B6CF0" stroke-width="1.5"/><circle cx="120" cy="80" r="14" fill="none" stroke="#19C08F" stroke-width="2"/><path d="M114 80 l4 4 8-8" stroke="#19C08F" stroke-width="2.4" fill="none"/><path d="M70 60 a40 40 0 0 0 0 44 M58 52 a54 54 0 0 0 0 60 M170 60 a40 40 0 0 1 0 44 M182 52 a54 54 0 0 1 0 60" stroke="#B9A6FF" fill="none" stroke-width="1.5" opacity=".7"/><text x="120" y="122" text-anchor="middle" fill="#ECE8FF" font-size="11" font-family="Plex">مكالمة واردة</text></svg></div>
+        <h3>قبضة قصيرة للرد على مكالمة</h3><p>انقباض عضلي واضح ومستمر، فيرد السوار على المكالمة دون لمس الشاشة.</p><span class="chip go">تم التنفيذ</span>
+      </div>
+      <div class="moment">
+        <span class="time">المساء</span>
+        <div class="scene"><svg viewBox="0 0 240 180" style="direction:ltr"><rect x="84" y="30" width="72" height="120" fill="#0e0824" stroke="#2E2560" stroke-width="3"/><rect x="88" y="34" width="64" height="116" fill="#2a2058" stroke="#4a3d93"/><circle cx="96" cy="94" r="3.5" fill="#cfcae2"/><circle cx="120" cy="18" r="11" fill="#1D1545" stroke="#F2B124" stroke-width="1.5"/><rect x="115" y="17" width="10" height="7" rx="1.5" fill="#F2B124"/><path d="M117 17 v-3 a3 3 0 0 1 6 0 v3" stroke="#F2B124" fill="none" stroke-width="1.5"/><line x1="0" y1="150" x2="240" y2="150" stroke="#2E2560"/><rect x="40" y="70" width="34" height="40" rx="10" fill="none" stroke="#F2B124" stroke-dasharray="4 4"/><text x="57" y="125" text-anchor="middle" fill="#F2B124" font-size="10.5" font-family="Plex">اثبت</text></svg></div>
+        <h3>فتح الباب بأمر حساس</h3><p>يحتاج الأمر ثقة أعلى، فيطلب السوار التأكيد بنبضة طويلة، ثم يُفتح الباب بعد تثبيت الحركة.</p><span class="chip wait">بعد التأكيد</span>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="sec sec-alt explore">
   <div class="wrap">
     <div class="sec-head"><h2>استكشف المشروع</h2><p class="lead">كل صفحة تعرض جانبًا من مَجاز بالرسم والحركة، والمحاكي يجمعها في تجربة واحدة.</p></div>
@@ -258,7 +299,7 @@ import { reduceMotion, vibrate } from './assets/js/common.js';
 import { MotionSim, TraceView, features, classify, decide, FS } from './assets/js/signal.js';
 import { mountBracelet } from './assets/js/bracelet3d.js';
 
-const b = mountBracelet(document.getElementById('hero3d'), { controls: true, tilt: 0.5, distance: 4.3 });
+const b = mountBracelet(document.getElementById('hero3d'), { controls: true, tilt: 0.5, distance: 4.3, intro: true });
 const sim = new MotionSim({ tremorAmp: 0.3, tremorFreq: 5.5 });
 const view = new TraceView(document.getElementById('heroTrace'), { seconds: 5 });
 const $ = id => document.getElementById(id);
@@ -291,7 +332,7 @@ if (reduceMotion) {
     acc += Math.min(0.1, (now - last) / 1000); last = now;
     const k = Math.floor(acc * FS); if (k) { for (let i = 0; i < k; i++) sim.step(); acc -= k / FS; }
     if (!sim.busy()) { idle += k / FS; if (idle > 1.9) { idle = 0; const t = script[si++ % script.length]; sim.trigger(t); $('nowLabel').textContent = t === 'bump' ? 'حركة عشوائية' : NAMES[t]; $('verdict').dataset.kind = ''; $('vTitle').textContent = 'يحلّل…'; $('vSub').textContent = 'يقارن الإشارة بنمطك'; } }
-    view.draw(sim);
+    view.draw(sim); b.setMotion(sim.imu[(sim.head - 1 + sim.n) % sim.n]);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

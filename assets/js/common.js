@@ -23,7 +23,11 @@ function chrome() {
         ${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
       </div>
       <a class="btn btn-primary btn-sm" href="simulator.html">افتح المحاكي</a>
-    </div>`;
+      <button class="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="القائمة"><span></span><span></span></button>
+    </div>
+    <div class="mnav" id="mnav" hidden>${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<a class="btn btn-primary" href="simulator.html">افتح المحاكي</a></div>`;
+    const mb = nav.querySelector('.menu-btn'), mn = nav.querySelector('.mnav');
+    mb.addEventListener('click', () => { const open = mb.getAttribute('aria-expanded') !== 'true'; mb.setAttribute('aria-expanded', open); mn.hidden = !open; document.body.classList.toggle('menu-open', open); });
   }
   const foot = document.getElementById('foot');
   if (foot) {
@@ -54,7 +58,32 @@ export const PATTERNS = {
   reject: [80, 110, 80],
   cancel: [70, 90, 70, 90, 70],
 };
+// haptic sound for screens that cannot vibrate (laptops at the exhibition)
+let soundOn = true, actx = null;
+export function setSound(v) { soundOn = v; }
+function buzz(kind) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const seq = PATTERNS[kind] || PATTERNS.accept; let t = actx.currentTime + 0.01;
+    const out = actx.createGain(); out.gain.value = 0.22; out.connect(actx.destination);
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.connect(out);
+    seq.forEach((d, i) => {
+      const dur = d / 1000;
+      if (i % 2 === 0) {
+        const o = actx.createOscillator(), g = actx.createGain(), am = actx.createOscillator(), amg = actx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = kind === 'reject' ? 120 : kind === 'confirm' ? 150 : 175;
+        am.frequency.value = 38; amg.gain.value = 0.35; am.connect(amg); amg.connect(g.gain);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.65, t + 0.012); g.gain.setValueAtTime(0.65, t + dur - 0.02); g.gain.linearRampToValueAtTime(0, t + dur);
+        o.connect(g); g.connect(lp); o.start(t); am.start(t); o.stop(t + dur + 0.02); am.stop(t + dur + 0.02);
+      }
+      t += dur;
+    });
+  } catch (e) { /* audio unavailable */ }
+}
 export function vibrate(kind) {
+  buzz(kind);
   if (!hapticsOn || !('vibrate' in navigator)) return;
   try { navigator.vibrate(PATTERNS[kind] || 0); } catch (e) { /* not allowed */ }
 }

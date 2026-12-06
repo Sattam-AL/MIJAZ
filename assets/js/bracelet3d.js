@@ -67,6 +67,14 @@ function glowTexture() {
   g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+function grainTexture(scaleX = 8, scaleY = 1) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d'), img = g.createImageData(512, 128);
+  let x = 12345; const r = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 118 + r() * 20; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(scaleX, scaleY); return t;
+}
 function shadowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 10, 128, 128, 128);
@@ -76,13 +84,13 @@ function shadowTexture() {
 }
 
 export function mountBracelet(el, opts = {}) {
-  const o = Object.assign({ controls: false, sway: true, tilt: 0.55, distance: 4.4, shadow: true, zoom: false, targetY: -0.05, camY: 0.55 }, opts);
+  const o = Object.assign({ intro: false, controls: false, sway: true, tilt: 0.55, distance: 4.4, shadow: true, zoom: false, targetY: -0.05, camY: 0.55 }, opts);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) {
     el.classList.add('no-webgl');
-    return { setState() {}, pulse() {}, setExplode() {}, highlight() {}, ok: false };
+    return { setState() {}, pulse() {}, setExplode() {}, setMotion() {}, highlight() {}, ok: false };
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -110,7 +118,9 @@ export function mountBracelet(el, opts = {}) {
 
   // materials
   const M = {
-    band: new THREE.MeshPhysicalMaterial({ color: 0x2c2356, roughness: 0.6, metalness: 0, sheen: 0.7, sheenColor: new THREE.Color(0x8b6cf0), sheenRoughness: 0.7, clearcoat: 0.15, clearcoatRoughness: 0.6 }),
+    band: new THREE.MeshPhysicalMaterial({ color: 0x3a2d78, roughness: 0.72, metalness: 0, sheen: 1, sheenColor: new THREE.Color(0xa58cff), sheenRoughness: 0.55, clearcoat: 0.08, clearcoatRoughness: 0.8, bumpMap: grainTexture(40, 2), bumpScale: 0.6 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x07060f, roughness: 0.04, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, reflectivity: 0.9 }),
+    trim: new THREE.MeshPhysicalMaterial({ color: 0xd9d4ea, roughness: 0.18, metalness: 1, bumpMap: grainTexture(60, 1), bumpScale: 0.15 }),
     shell: new THREE.MeshPhysicalMaterial({ color: 0x17122e, roughness: 0.26, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.1 }),
     base: new THREE.MeshPhysicalMaterial({ color: 0x241c47, roughness: 0.45, metalness: 0.2 }),
     metal: new THREE.MeshPhysicalMaterial({ color: 0xcfcae2, roughness: 0.22, metalness: 1 }),
@@ -155,6 +165,14 @@ export function mountBracelet(el, opts = {}) {
   const glowMat = new THREE.SpriteMaterial({ map: glowTexture(), color: STATE_COLORS.idle, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 });
   const glow = new THREE.Sprite(glowMat); glow.scale.set(0.9, 0.35, 1); glow.position.copy(onArc(1.2, 0, 0)); parts.shell.add(glow);
 
+  // glass window on top of the shell
+  const win = new THREE.Mesh(curvedBlock(1.128, 1.142, MOD_HALF * 0.78, MOD_W * 0.62, 0.006), M.glass);
+  parts.shell.add(win);
+  // metal lugs joining module and band
+  [-1, 1].forEach(sd => {
+    const lug = new THREE.Mesh(curvedBlock(0.99, 1.07, 0.035, BAND_W * 1.02, 0.01), M.trim);
+    lug.rotation.y = sd * (MOD_HALF + 0.03); rig.add(lug);
+  });
   // side buttons
   [-1, 1].forEach(s => {
     const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.07, 6, 12), M.metal);
@@ -200,7 +218,8 @@ export function mountBracelet(el, opts = {}) {
 
   // state
   let color = new THREE.Color(STATE_COLORS.idle), target = color.clone();
-  let pulseQueue = [], pulseT0 = 0, shakeAmp = 0, explode = 0, explodeTarget = 0, hl = null;
+  let pulseQueue = [], pulseT0 = 0, shakeAmp = 0, explode = o.intro ? 1 : 0, explodeTarget = 0, hl = null, motion = 0, motionS = 0, motionF = 0;
+  const born = performance.now();
 
   function setState(s) { target = new THREE.Color(STATE_COLORS[s] ?? STATE_COLORS.idle); }
   function pulse(kind) {
@@ -209,6 +228,7 @@ export function mountBracelet(el, opts = {}) {
     seq.forEach((d, i) => { if (i % 2 === 0) pulseQueue.push([t + acc, t + acc + d]); acc += d; });
     pulseT0 = t;
   }
+  function setMotion(v) { motion = v; }
   function setExplode(v) { explodeTarget = Math.max(0, Math.min(1, v)); }
   function highlight(name) {
     hl = name;
@@ -243,6 +263,12 @@ export function mountBracelet(el, opts = {}) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const t = now / 1000;
 
+    // the wrist follows the simulated IMU signal: slow part lifts, fast part shakes
+    motionS += (motion - motionS) * Math.min(1, dt * 4);
+    motionF = motion - motionS;
+    rig.rotation.z = reduce ? 0 : motionS * 0.35 + motionF * 0.22;
+    rig.rotation.x = o.tilt - (reduce ? 0 : motionS * 0.18);
+    if (o.intro && now - born < 600) explodeTarget = 1; else if (o.intro && !o._introDone) { explodeTarget = 0; o._introDone = true; }
     if (o.sway && !userDragged && !reduce) {
       root.rotation.y = Math.sin(t * 0.35) * 0.55 + (o.baseYaw || 0);
       root.position.y = Math.sin(t * 0.9) * 0.025;
@@ -272,7 +298,7 @@ export function mountBracelet(el, opts = {}) {
     }
 
     // explode
-    explode += (explodeTarget - explode) * Math.min(1, dt * 6);
+    explode += (explodeTarget - explode) * Math.min(1, dt * (o.intro && now - born < 3500 ? 1.8 : 6));
     Object.entries(EXP).forEach(([n, d]) => {
       const m = n === 'chips' ? chipGroup : parts[n]; if (!m) return;
       m.position.z = d * explode; m.position.y = 0;
@@ -285,5 +311,5 @@ export function mountBracelet(el, opts = {}) {
   }
   requestAnimationFrame(loop);
 
-  return { setState, pulse, setExplode, highlight, ok: true, parts, camera, root };
+  return { setState, pulse, setExplode, setMotion, highlight, ok: true, parts, camera, root };
 }
