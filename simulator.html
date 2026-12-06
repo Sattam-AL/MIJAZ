@@ -210,7 +210,9 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
           <label class="toggle">رعشة أثناء الراحة <input type="checkbox" id="restT" checked></label>
           <label class="toggle">حركات لا إرادية تلقائية <input type="checkbox" id="autoT"></label>
           <label class="toggle">اهتزاز الجوال <input type="checkbox" id="hapt" checked></label>
-          <label class="toggle">صوت الاهتزاز <input type="checkbox" id="snd" checked></label>
+          <label class="toggle">صوت الاهتزاز والغرفة <input type="checkbox" id="snd" checked></label>
+          <label class="toggle">التعليق الصوتي بالعربية <input type="checkbox" id="narr" checked></label>
+          <p class="calib-status" id="voiceNote" hidden></p>
         </div>
         <div style="display:grid;gap:10px" id="calibrate">
           <h3 style="margin:0">المعايرة الشخصية</h3>
@@ -342,7 +344,7 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
 <footer id="foot"></footer>
 
 <script type="module">
-import { vibrate, setHaptics, setSound, reduceMotion } from './assets/js/common.js';
+import { vibrate, setHaptics, setSound, reduceMotion, speak, stopSpeaking, speaking, sfx, arabicVoice, canSpeak } from './assets/js/common.js';
 import { MotionSim, TraceView, features, classify, decide, FS, EPISODES } from './assets/js/signal.js';
 import { mountBracelet } from './assets/js/bracelet3d.js';
 
@@ -367,6 +369,12 @@ $('restT').onchange = e => sim.p.restTremor = e.target.checked;
 $('autoT').onchange = e => S.auto = e.target.checked;
 $('hapt').onchange = e => setHaptics(e.target.checked);
 $('snd').onchange = e => setSound(e.target.checked);
+S.narr = true;
+$('narr').onchange = e => { S.narr = e.target.checked; if (!S.narr) stopSpeaking(); };
+const say = t => { if (S.narr) speak(t); };
+setTimeout(() => { if (!canSpeak()) { $('voiceNote').hidden = false; $('voiceNote').textContent = 'المتصفح لا يدعم التعليق الصوتي.'; } else if (!arabicVoice()) { $('voiceNote').hidden = false; $('voiceNote').textContent = 'لم نجد صوتًا عربيًا في هذا الجهاز، فقد يُقرأ التعليق بصوت آخر.'; } }, 1500);
+const STEP = { intent: c => c === 'door' ? 'حركة مقصودة لفتح الباب، وهو أمر حساس.' : 'حركة مقصودة لتشغيل الإضاءة.', intentTremor: c => c === 'door' ? 'حركة مقصودة لفتح الباب، مع وجود رعشة.' : 'حركة مقصودة مع وجود رعشة.', tremor: () => 'الآن رعشة غير مقصودة.', ambiguous: () => 'حركة غير واضحة.', bump: () => 'ارتطام عشوائي باليد.' };
+const DEC = { accept: 'الثقة عالية، فنُفِّذ الأمر.', reject: 'تجاهل السوار الحركة، ولم يُنفَّذ شيء.', cancel: 'أُلغي الأمر، ولم يُنفَّذ شيء.', confirm: 'الثقة متوسطة، فطلب السوار التأكيد.', confirmed: 'ثبّت المستخدم الحركة، فنُفِّذ الأمر.' };
 document.querySelectorAll('.act').forEach(btn => btn.addEventListener('click', () => start(btn.dataset.ep)));
 document.addEventListener('keydown', e => { if (e.target.matches('input,textarea')) return; const map = { '1': 'intent', '2': 'intentTremor', '3': 'tremor', '4': 'ambiguous', '5': 'bump' }; if (map[e.key]) start(map[e.key]); });
 
@@ -423,6 +431,7 @@ function finish(kind, type, c, viaConfirm = false) {
   else if (kind === 'reject') { setDecision('reject', 'لم يُنفَّذ شيء', type === 'bump' ? 'حركة عشوائية، تجاهلها السوار' : 'حركة غير مقصودة، تجاهلها السوار'); $('bTag').textContent = 'تجاهل الحركة'; }
   else if (kind === 'cancel') { setDecision('cancel', 'أُلغي الأمر', 'بطلب المستخدم، ولم يُنفَّذ شيء'); $('bTag').textContent = 'أُلغي'; }
   addLog(kind, type, c, cmdName, viaConfirm);
+  say(viaConfirm && kind === 'accept' ? DEC.confirmed : DEC[kind]);
   setTimeout(() => { b.setState('idle'); $('bTag').textContent = 'جاهز'; }, 1400);
   setButtons(false); S.idle = 0;
 }
@@ -433,12 +442,13 @@ function askConfirm(type, c) {
   b.setState('confirm'); b.pulse('confirm'); vibrate('confirm');
   S.counts.confirm++; renderCounts();
   setDecision('confirm', 'يحتاج تأكيدًا', 'الثقة في المنطقة الوسطى، فلم يُنفَّذ شيء بعد');
+  say(DEC.confirm);
   $('bTag').textContent = 'بانتظار التأكيد';
   $('prompt').classList.add('show');
   const t = $('timer'); t.getAnimations().forEach(a => a.cancel());
   t.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 7000, fill: 'forwards' });
   clearTimeout(promptTimer); promptTimer = setTimeout(() => resolveConfirm(false), 7000);
-  if (S.demo) setTimeout(() => resolveConfirm(INTENDED[type]), 2200);
+  if (S.demo) { const wait = () => speaking() ? setTimeout(wait, 300) : setTimeout(() => resolveConfirm(INTENDED[type]), 900); setTimeout(wait, 600); }
 }
 function resolveConfirm(ok) {
   if (!S.pending) return;
@@ -453,7 +463,10 @@ function act() {
   else { S.door = true; clearTimeout(act.t); act.t = setTimeout(() => { S.door = false; renderRoom(); }, 4500); }
   renderRoom();
 }
+let prevLamp = false, prevDoor = false;
 function renderRoom() {
+  if (S.lamp !== prevLamp) { sfx('switch'); prevLamp = S.lamp; }
+  if (S.door !== prevDoor) { sfx(S.door ? 'unlock' : 'lock'); prevDoor = S.door; }
   $('cone').style.opacity = S.lamp ? 1 : 0; $('pool').style.opacity = S.lamp ? 1 : 0;
   $('bulb').style.fill = S.lamp ? '#FFE08A' : '#4a4270';
   $('lampState').textContent = S.lamp ? 'تعمل' : 'مطفأة';
@@ -550,7 +563,7 @@ function renderCalib() {
 // ---------- demo script for exhibitions ----------
 const DEMO = [['lamp', 'intent'], ['lamp', 'tremor'], ['lamp', 'ambiguous'], ['lamp', 'intent'], ['lamp', 'bump'], ['door', 'intentTremor'], ['door', 'intent'], ['lamp', 'tremor']];
 let di = 0;
-$('demoBtn').onclick = () => { S.demo = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo); $('demoBtn').textContent = S.demo ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'; S.idle = 1.2; };
+$('demoBtn').onclick = () => { S.demo = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo); $('demoBtn').textContent = S.demo ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'; S.idle = 1.2; if (S.demo) { di = 0; say('مرحبًا بك في محاكي مَجاز. سنعرض الآن كيف يميّز السوار الحركة المقصودة من غير المقصودة، ويقرر التنفيذ أو طلب التأكيد أو التجاهل.'); } else stopSpeaking(); };
 $('resetBtn').onclick = () => location.reload();
 $('fsBtn').onclick = () => { const el = $('sim'); if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };
 
@@ -562,7 +575,7 @@ function loop(now) {
   for (let i = 0; i < k; i++) sim.step(); acc -= k / FS;
   if (!sim.busy() && !S.pending && !$('ctl').classList.contains('calibrating')) {
     S.idle += k / FS;
-    if (S.demo && S.idle > 2.6) { const [cmd, ep] = DEMO[di++ % DEMO.length]; setCmd(cmd); start(ep); }
+    if (S.demo && S.idle > 2.2 && !speaking()) { const [cmd, ep] = DEMO[di++ % DEMO.length]; setCmd(cmd); say(STEP[ep](cmd)); start(ep); }
     else if (S.auto && !S.demo && S.idle > S.nextAuto) { S.nextAuto = 4 + Math.random() * 4; start(Math.random() < 0.7 ? 'tremor' : 'bump'); }
   }
   view.draw(sim); b.setMotion(sim.imu[(sim.head - 1 + sim.n) % sim.n]);

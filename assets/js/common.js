@@ -94,3 +94,49 @@ export function whenVisible(el, onShow, onHide) {
   io.observe(el);
   return io;
 }
+
+// ---------- Arabic narration (Web Speech API, uses the device's own voices) ----------
+let voices = [];
+function loadVoices() { try { voices = speechSynthesis.getVoices(); } catch (e) { voices = []; } }
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+export function arabicVoice() {
+  const ar = voices.filter(v => /^ar/i.test(v.lang));
+  return ar.find(v => /SA/i.test(v.lang)) || ar.find(v => /(Google|Microsoft|Maged|Majed|Hoda|Naayf|Hamed|Zariyah|Laila|Tarik)/i.test(v.name)) || ar[0] || null;
+}
+export const canSpeak = () => 'speechSynthesis' in window;
+export function speak(text, onend) {
+  if (!canSpeak()) { onend?.(); return false; }
+  const u = new SpeechSynthesisUtterance(text);
+  const v = arabicVoice(); if (v) u.voice = v;
+  u.lang = v ? v.lang : 'ar-SA'; u.rate = 0.98; u.pitch = 1;
+  u.onend = () => onend?.(); u.onerror = () => onend?.();
+  speechSynthesis.speak(u);
+  return true;
+}
+export function stopSpeaking() { try { speechSynthesis.cancel(); } catch (e) {} }
+export const speaking = () => canSpeak() && (speechSynthesis.speaking || speechSynthesis.pending);
+
+// ---------- environment sounds for the simulated room ----------
+export function sfx(kind) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + 0.01, out = actx.createGain(); out.gain.value = 0.25; out.connect(actx.destination);
+    const click = (t, f = 2400, d = 0.025, v = 0.9) => {
+      const len = Math.floor(actx.sampleRate * d), buf = actx.createBuffer(1, len, actx.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+      const s = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
+      bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.4; g.gain.value = v;
+      s.buffer = buf; s.connect(bp); bp.connect(g); g.connect(out); s.start(t);
+    };
+    const tone = (t, f, d, v = 0.35) => {
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
+    };
+    if (kind === 'switch') { click(t0, 3000, 0.02); click(t0 + 0.05, 1800, 0.03, 0.6); }
+    else if (kind === 'unlock') { click(t0, 1400, 0.04); click(t0 + 0.09, 2200, 0.03); tone(t0 + 0.16, 880, 0.35, 0.18); tone(t0 + 0.26, 1320, 0.45, 0.14); }
+    else if (kind === 'lock') { click(t0, 1200, 0.05); click(t0 + 0.07, 900, 0.05, 0.7); }
+  } catch (e) { /* audio unavailable */ }
+}
