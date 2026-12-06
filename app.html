@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التطبيق المرافق | مَجاز MIJAZ</title>
+<meta name="description" content="التطبيق المرافق لسوار مَجاز: إدارة الأوامر، والمعايرة الشخصية، وسجل المحاولات، والإعدادات.">
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+.showcase{display:grid;grid-template-columns:minmax(0,1fr) 340px minmax(0,1fr);gap:40px;align-items:center;padding:48px 40px}
+.showcase .col{position:relative;z-index:1;display:grid;gap:12px}
+.feat-btn{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:16px 18px;border-radius:16px;border:1px solid var(--stage-line);background:rgba(29,21,69,.55);transition:border-color .2s,background .2s}
+.feat-btn:hover{border-color:#5a4bb0}
+.feat-btn[aria-pressed=true]{border-color:var(--violet-2);background:rgba(139,108,240,.16)}
+.feat-btn:focus-visible{outline:2px solid var(--violet-2)}
+.feat-btn b{display:block;font-family:var(--head);font-size:18px;color:var(--stage-ink);font-weight:600;margin-bottom:4px}
+.feat-btn span{font-size:14.5px;color:var(--stage-dim);line-height:1.6}
+
+.phone{position:relative;z-index:1;width:320px;margin:0 auto;background:#0b0820;border-radius:46px;padding:12px;box-shadow:0 0 0 1.5px #3a3170,0 40px 90px -30px rgba(0,0,0,.7)}
+.screen{background:var(--paper);color:var(--ink);border-radius:36px;height:660px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{height:30px;display:flex;justify-content:center}
+.notch i{width:96px;height:24px;background:#0b0820;border-radius:0 0 16px 16px}
+.views{position:relative;flex:1;overflow:hidden}
+.view{position:absolute;inset:0;padding:6px 16px 16px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateX(-24px);transition:opacity .35s,transform .35s;pointer-events:none;overflow:auto}
+.view.on{opacity:1;transform:none;pointer-events:auto}
+.v-head{display:flex;justify-content:space-between;align-items:center}
+.v-head b{font-family:var(--head);font-size:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.status{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.ringb{width:64px;height:64px}
+.status b{font-family:var(--head);font-size:17px;display:block}
+.status span{font-size:13px;color:var(--ink-2)}
+.conn{font-size:12px;color:var(--go);display:inline-flex;align-items:center;gap:6px}
+.conn::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--go)}
+.mini-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini-row div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.mini-row b{display:block;font-family:var(--head);font-size:22px}
+.mini-row span{font-size:12px;color:var(--ink-2)}
+.last{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.pause{width:100%;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:12px;font:600 14.5px var(--body);color:var(--ink);cursor:pointer}
+.steps-v{display:grid;gap:10px}
+.sv{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.sv i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--head);font-size:13px;background:var(--violet-soft);color:var(--violet)}
+.sv.done i{background:var(--go-soft);color:var(--go)}
+.cal-chart{width:100%;height:110px}
+.primary-wide{width:100%;border:0;border-radius:14px;background:var(--violet);color:#fff;padding:13px;font:600 15px var(--body);cursor:pointer}
+.filters{display:flex;gap:6px}
+.filters span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.filters span.on{background:var(--violet);color:#fff;border-color:var(--violet)}
+.lg-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lg-list li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.lg-list li i{width:10px;height:10px;border-radius:50%}
+.lg-list small{display:block;color:var(--ink-3);font-size:12px}
+.set{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;padding:10px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.sw{width:42px;height:24px;border-radius:999px;background:var(--violet);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.off{background:#cfc8e4}.sw.off::after{left:auto;right:3px}
+.map{display:grid;gap:8px}
+.map div{display:flex;justify-content:space-between;font-size:13.5px;background:var(--paper);border-radius:10px;padding:8px 10px}
+.map b{font-weight:600}
+.tabbar{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:#fff;padding:8px 0 16px}
+.tabbar button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;font-size:11.5px;color:var(--ink-3);padding:4px 8px;border-radius:10px}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button[aria-selected=true]{color:var(--violet);font-weight:600}
+.tabbar button:focus-visible{outline:2px solid var(--violet-2)}
+
+.future{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.dash{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:0 30px 60px -40px rgba(27,19,64,.35)}
+.dash .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dash svg{width:100%;height:auto}
+@media (max-width:1080px){.showcase{grid-template-columns:1fr;padding:32px 20px}.showcase .col{grid-template-columns:1fr 1fr}.future{grid-template-columns:1fr}}
+@media (max-width:560px){.showcase .col{grid-template-columns:1fr}.phone{width:300px}}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main>
+<section class="page-hero">
+  <div class="wrap enter">
+    <p class="crumbs"><a href="index.html">الرئيسية</a> / التطبيق</p>
+    <h1 style="font-size:clamp(34px,4.4vw,58px);max-width:18ch">تطبيق يضع السوار تحت تحكمك</h1>
+    <p class="lead">منه تربط الحركات بالأوامر، وتعيد المعايرة، وتراجع سجل المحاولات، وتضبط الاهتزاز. اختر ميزة لتنتقل إلى شاشتها.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="stage showcase">
+    <div class="col" id="colA"></div>
+    <div class="phone" aria-label="معاينة التطبيق">
+      <div class="screen">
+        <div class="notch"><i></i></div>
+        <div class="views">
+          <section class="view on" id="v-home" aria-label="الرئيسية">
+            <div class="v-head"><b>مرحبًا</b><span class="conn">متصل بالسوار</span></div>
+            <div class="card status">
+              <svg class="ringb" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#EAE6F4" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="#12916D" stroke-width="7" stroke-dasharray="170" stroke-dashoffset="34" transform="rotate(-90 32 32)" stroke-linecap="round"/><text x="32" y="37" text-anchor="middle" font-family="Readex" font-size="14" fill="#1B1340">80%</text></svg>
+              <div><b>السوار يعمل</b><span>البطارية، ومعايرة شخصية مفعّلة</span></div>
+            </div>
+            <div class="mini-row"><div><b style="color:var(--go)">24</b><span>نُفّذ اليوم</span></div><div><b style="color:#9a6c00">3</b><span>طلب تأكيد</span></div><div><b style="color:var(--stop)">11</b><span>تجاهل</span></div></div>
+            <div class="card"><div class="last"><span>آخر قرار</span><span class="chip go">تم التنفيذ</span></div><p style="font-size:13.5px;color:var(--ink-2);margin-top:8px">تشغيل الإضاءة، بثقة عالية</p></div>
+            <button class="pause">إيقاف الأوامر مؤقتًا</button>
+            <p class="small" style="font-size:12px">الأرقام في هذه الشاشات توضيحية.</p>
+          </section>
+          <section class="view" id="v-cal" aria-label="المعايرة">
+            <div class="v-head"><b>المعايرة</b><span class="chip go">مفعّلة</span></div>
+            <div class="card steps-v">
+              <div class="sv done"><i>✓</i><span>تسجيل وضع الراحة</span><small class="small">4 ثوانٍ</small></div>
+              <div class="sv done"><i>✓</i><span>تسجيل الحركة المقصودة</span><small class="small">3 مرات</small></div>
+              <div class="sv done"><i>✓</i><span>ضبط حدود القرار</span><small class="small">تلقائي</small></div>
+            </div>
+            <div class="card">
+              <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:6px">توزيع ثقة حركاتك بعد المعايرة</p>
+              <svg class="cal-chart" viewBox="0 0 280 110" style="direction:ltr"><line x1="0" y1="96" x2="280" y2="96" stroke="#D9D3EA"/><path d="M0 96 C20 96 30 40 55 40 S90 96 110 96" fill="rgba(201,61,88,.14)" stroke="#C93D58" stroke-width="2"/><path d="M150 96 C190 96 200 30 235 24 S270 60 280 70 V96Z" fill="rgba(18,145,109,.13)" stroke="#12916D" stroke-width="2"/><line x1="128" y1="10" x2="128" y2="100" stroke="#5A34C8" stroke-width="2"/></svg>
+            </div>
+            <button class="primary-wide">إعادة المعايرة</button>
+            <p class="small" style="font-size:12.5px">أعد المعايرة متى شعرت أن استجابة السوار تغيّرت.</p>
+          </section>
+          <section class="view" id="v-log" aria-label="السجل">
+            <div class="v-head"><b>السجل</b><span class="small">اليوم</span></div>
+            <div class="filters"><span class="on">الكل</span><span>نُفّذ</span><span>تأكيد</span><span>تجاهل</span></div>
+            <ul class="lg-list">
+              <li><i style="background:var(--go)"></i><div>تشغيل الإضاءة<small>10:42 ص</small></div><span class="chip go">نُفّذ</span></li>
+              <li><i style="background:var(--stop)"></i><div>حركة غير مقصودة<small>10:39 ص</small></div><span class="chip stop">تجاهل</span></li>
+              <li><i style="background:var(--wait)"></i><div>فتح الباب<small>10:31 ص، بعد التأكيد</small></div><span class="chip wait">تأكيد</span></li>
+              <li><i style="background:var(--stop)"></i><div>حركة عشوائية<small>10:20 ص</small></div><span class="chip stop">تجاهل</span></li>
+              <li><i style="background:var(--go)"></i><div>الرد على مكالمة<small>09:58 ص</small></div><span class="chip go">نُفّذ</span></li>
+              <li><i style="background:var(--go)"></i><div>إطفاء الإضاءة<small>09:12 ص</small></div><span class="chip go">نُفّذ</span></li>
+            </ul>
+          </section>
+          <section class="view" id="v-set" aria-label="الإعدادات">
+            <div class="v-head"><b>الإعدادات</b></div>
+            <div class="card">
+              <div class="set">الأوامر الحساسة تتطلب تأكيدًا<span class="sw"></span></div>
+              <div class="set">رعشة مستمرة أثناء الراحة<span class="sw"></span></div>
+              <div class="set">مشاركة السجل مع مختص<span class="sw off"></span></div>
+              <div class="set" style="display:block">شدة الاهتزاز<input type="range" value="65" style="width:100%;accent-color:#5A34C8;margin-top:8px" aria-label="شدة الاهتزاز"></div>
+            </div>
+            <div class="card">
+              <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:8px">ربط الحركات بالأوامر</p>
+              <div class="map"><div><b>رفع الرسغ</b><span>تشغيل الإضاءة</span></div><div><b>قبضة قصيرة</b><span>الرد على مكالمة</span></div><div><b>قبضة مع ثبات</b><span>فتح الباب (حساس)</span></div></div>
+            </div>
+          </section>
+        </div>
+        <nav class="tabbar" role="tablist" aria-label="شاشات التطبيق">
+          <button role="tab" aria-selected="true" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>الرئيسية</button>
+          <button role="tab" aria-selected="false" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>المعايرة</button>
+          <button role="tab" aria-selected="false" data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h12M6 12h12M6 18h8"/></svg>السجل</button>
+          <button role="tab" aria-selected="false" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>الإعدادات</button>
+        </nav>
+      </div>
+    </div>
+    <div class="col" id="colB"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap future">
+    <div>
+      <span class="chip plan">تطوير مستقبلي</span>
+      <h2 style="margin-top:14px">لوحة متابعة للمختصين، بموافقة المستخدم</h2>
+      <p class="lead" style="margin-top:14px">يمكن لاحقًا إضافة لوحة يطّلع منها المختص على سجل الاستخدام وتغيّر الأداء مع الوقت، ووظائف مساندة للتأهيل الحركي وفق برامج يحددها المختصون، مع مراعاة الخصوصية والموافقات اللازمة.</p>
+    </div>
+    <div class="dash" aria-label="تصور لوحة المختص">
+      <div class="top"><h3 style="font-size:17px">نسبة الأوامر المنفذة دون تأكيد، أسبوعيًا</h3><span class="chip plan">تصور</span></div>
+      <svg viewBox="0 0 560 220" role="img" aria-label="رسم توضيحي لاتجاه الأداء" style="direction:ltr">
+        <g stroke="#EAE6F4"><line x1="40" y1="30" x2="540" y2="30"/><line x1="40" y1="90" x2="540" y2="90"/><line x1="40" y1="150" x2="540" y2="150"/></g>
+        <line x1="40" y1="190" x2="540" y2="190" stroke="#D9D3EA"/>
+        <path d="M60 150 L130 138 L200 128 L270 112 L340 106 L410 90 L480 84" fill="none" stroke="#5A34C8" stroke-width="3" stroke-linejoin="round"/>
+        <g fill="#5A34C8"><circle cx="60" cy="150" r="4"/><circle cx="130" cy="138" r="4"/><circle cx="200" cy="128" r="4"/><circle cx="270" cy="112" r="4"/><circle cx="340" cy="106" r="4"/><circle cx="410" cy="90" r="4"/><circle cx="480" cy="84" r="6"/></g>
+        <line x1="270" y1="20" x2="270" y2="190" stroke="#D99A0B" stroke-dasharray="5 5"/>
+        <text x="276" y="22" font-family="Plex" font-size="12.5" fill="#9a6c00">إعادة معايرة</text>
+        <g font-family="Plex" font-size="12" fill="#7C7699" text-anchor="middle"><text x="60" y="210">أ1</text><text x="130" y="210">أ2</text><text x="200" y="210">أ3</text><text x="270" y="210">أ4</text><text x="340" y="210">أ5</text><text x="410" y="210">أ6</text><text x="480" y="210">أ7</text></g>
+        <text x="540" y="182" text-anchor="end" font-family="Plex" font-size="12" fill="#7C7699">بيانات توضيحية</text>
+      </svg>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<script type="module">
+import { reduceMotion } from './assets/js/common.js';
+const F = [
+  ['home', 'الحالة في لمحة', 'اتصال السوار، والبطارية، وعدد الأوامر المنفذة والمرفوضة اليوم، مع زر لإيقاف الأوامر مؤقتًا.'],
+  ['cal', 'المعايرة الشخصية', 'ابدأ المعايرة أو أعدها متى تغيّرت حالتك، وشاهد كيف انفصلت حركاتك المقصودة عن غيرها.'],
+  ['log', 'سجل المحاولات', 'كل أمر منفذ أو مرفوض أو مؤكد، بوقته ونتيجته، لتراجع أداء السوار وتلاحظ الأخطاء.'],
+  ['set', 'الإعدادات والأوامر', 'اربط كل حركة بأمر، وحدد الأوامر الحساسة، واضبط شدة الاهتزاز ومشاركة السجل.'],
+];
+const btn = ([k, t, d]) => `<button class="feat-btn" data-v="${k}" aria-pressed="${k === 'home'}"><b>${t}</b><span>${d}</span></button>`;
+document.getElementById('colA').innerHTML = F.slice(0, 2).map(btn).join('');
+document.getElementById('colB').innerHTML = F.slice(2).map(btn).join('');
+let cur = 'home', auto = !reduceMotion, timer;
+function show(v, user) {
+  cur = v;
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('.tabbar button').forEach(x => x.setAttribute('aria-selected', x.dataset.v === v));
+  document.querySelectorAll('.feat-btn').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
+  if (user) { auto = false; clearInterval(timer); }
+}
+document.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => show(x.dataset.v, true)));
+if (auto) { const order = F.map(f => f[0]); timer = setInterval(() => show(order[(order.indexOf(cur) + 1) % order.length]), 4200); }
+</script>
+</body>
+</html>

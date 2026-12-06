@@ -1,206 +1,315 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مَجاز | MIJAZ — منظومة التفاعل الذكي المتكيّف</title>
-<meta name="description" content="مَجاز: سوار ذكي متعدد التفاعل، ومحرك ذكاء اصطناعي يتعلم أي وسيلة تنجح مع كل شخص ويقترحها عليه.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مَجاز | MIJAZ — سوار يميّز الحركة المقصودة</title>
+<meta name="description" content="مَجاز سوار ذكي يميّز بالذكاء الاصطناعي الحركة المقصودة من الرعشة والحركة العشوائية، ليتفاعل من يواجهون صعوبات حركية مع أجهزتهم باستقلالية وأمان.">
 <meta property="og:title" content="مَجاز | MIJAZ">
-<meta property="og:description" content="التقنية تتكيّف معك، لا العكس.">
-<meta property="og:image" content="assets/poster.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta property="og:description" content="سوار يميّز الحركة المقصودة من غير المقصودة. جرّب المحاكي التفاعلي.">
+<meta property="og:image" content="assets/img/og.jpg">
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="preload" href="assets/fonts/readex-pro-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <style>
-:root{
-  --bg:#09070f; --bg2:#140d24; --ink:#f2eefc; --muted:#a59bc0;
-  --acc:#9d6bff; --acc2:#c8b0ff; --green:#4ade80; --amber:#fbbf24; --red:#f87171;
-  --glass:rgba(255,255,255,.05); --line:rgba(255,255,255,.12);
+.hero{padding:56px 0 88px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(36px,4.6vw,62px);max-width:15ch}
+.hero .lead{margin-top:22px}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.hero .context{margin-top:28px;font-size:14.5px;color:var(--ink-3);display:flex;gap:10px;align-items:center}
+.hero .context svg{width:18px;height:18px;color:var(--violet)}
+
+.live{padding:0}
+.live .viewport{position:relative;height:360px}
+.live .viewport canvas{position:absolute;inset:0}
+.live .hud{position:absolute;inset:18px 20px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:2}
+.hud .now{font-size:13.5px;color:var(--stage-dim)}
+.hud .now b{display:block;font-family:var(--head);font-weight:600;font-size:19px;color:var(--stage-ink);margin-top:2px}
+.verdict{background:rgba(19,12,46,.72);border:1px solid var(--stage-line);border-radius:14px;padding:10px 14px;min-width:170px;text-align:right;transition:border-color .3s}
+.verdict .v-title{font-family:var(--head);font-weight:600;font-size:17px;color:var(--stage-ink)}
+.verdict .v-sub{font-size:13px;color:var(--stage-dim)}
+.verdict[data-kind=accept]{border-color:#19c08f}
+.verdict[data-kind=confirm]{border-color:#f2b124}
+.verdict[data-kind=reject]{border-color:#f0506e}
+.live .scope{position:relative;border-top:1px solid var(--stage-line);padding:14px 20px 18px;z-index:2}
+.scope canvas{width:100%;height:118px}
+.scope .legend{display:flex;gap:18px;font-size:12.5px;color:var(--stage-dim);margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px;vertical-align:middle}
+.conf{margin-top:12px}
+.conf .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--stage-dim);margin-bottom:6px}
+.conf .row b{color:var(--stage-ink);font-weight:600}
+.meter{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,rgba(240,80,110,.35) 0 45%,rgba(242,177,36,.35) 45% 85%,rgba(25,192,143,.4) 85% 100%)}
+[dir=rtl] .meter{background:linear-gradient(270deg,rgba(240,80,110,.35) 0 45%,rgba(242,177,36,.35) 45% 85%,rgba(25,192,143,.4) 85% 100%)}
+.meter .fill{position:absolute;inset-block:0;right:0;width:0;border-radius:999px;background:#fff;opacity:.9;transition:width .25s ease-out}
+.meter .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--stage-ink);opacity:.7}
+.no-webgl::after{content:"العرض ثلاثي الأبعاد غير مدعوم في هذا المتصفح";position:absolute;inset:0;display:grid;place-items:center;color:var(--stage-dim);font-size:14px}
+
+.problem .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:start}
+.pains{display:grid;gap:0;border-top:1px solid var(--line)}
+.pain{display:grid;grid-template-columns:72px 1fr;gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:center}
+.pain svg{width:72px;height:56px}
+.pain h3{font-size:19px;margin-bottom:4px}
+.pain p{color:var(--ink-2);font-size:16px}
+
+.cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding:40px 0}
+.cap + .cap{border-top:1px solid var(--line)}
+.cap .art{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;min-height:260px;display:grid;align-items:center}
+.cap h3{font-size:26px;margin-bottom:12px}
+.cap p{color:var(--ink-2);max-width:52ch}
+.cap a{display:inline-block;margin-top:16px;font-weight:600;text-decoration:none}
+.cap:nth-child(even) .art{order:-1}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmp figure{margin:0}
+.cmp canvas{width:100%;height:120px;background:var(--paper);border-radius:12px}
+.cmp figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14.5px;color:var(--ink-2)}
+.pulse-rows{display:grid;gap:14px}
+.prow{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center}
+.prow .bars{display:flex;gap:6px;align-items:center;height:22px}
+.prow .bars span{height:12px;border-radius:6px;background:var(--violet)}
+.prow .bars .gap{background:transparent}
+.prow b{font-weight:600}
+
+.explore .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;transition:border-color .2s,transform .2s}
+.tile:hover{border-color:var(--violet-2);transform:translateY(-2px)}
+.tile .thumb{height:110px;border-radius:10px;background:var(--stage);display:grid;place-items:center;overflow:hidden}
+.tile .thumb svg{width:100%;height:100%}
+.tile h3{font-size:17px}
+.tile p{font-size:14px;color:var(--ink-2);line-height:1.6}
+.tile.main{grid-column:span 1;border-color:var(--violet-2)}
+
+@media (max-width:1060px){.explore .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){
+  .hero .wrap,.problem .wrap,.cap{grid-template-columns:1fr}
+  .cap:nth-child(even) .art{order:0}
+  .live .viewport{height:300px}
+  .explore .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-2;
-  background:radial-gradient(900px 600px at 85% -10%,rgba(110,60,210,.45),transparent 60%),
-             radial-gradient(800px 600px at 5% 110%,rgba(80,40,160,.35),transparent 60%),var(--bg)}
-.stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(1160px,92vw);margin-inline:auto}
-nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);background:rgba(9,7,15,.6);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.35rem}
-.brand svg{width:34px;height:34px}
-.links{display:flex;gap:22px;font-size:.95rem;color:var(--muted)}
-.links a:hover{color:var(--ink)}
-@media(max-width:820px){.links{display:none}}
-.hero{padding:70px 0 40px;text-align:center}
-.pill{display:inline-block;padding:6px 18px;border-radius:99px;border:1px solid rgba(157,107,255,.6);background:rgba(157,107,255,.15);color:var(--acc2);font-weight:600;font-size:.9rem}
-h1{font-size:clamp(2.6rem,6vw,4.6rem);line-height:1.2;margin:18px 0 8px;font-weight:700}
-h1 .lat{display:block;font-size:.32em;letter-spacing:.6em;color:var(--acc2);font-weight:500;margin-top:10px}
-.tag{font-size:clamp(1.1rem,2.2vw,1.45rem);color:var(--acc2)}
-.btns{display:flex;gap:14px;justify-content:center;margin:28px 0 36px;flex-wrap:wrap}
-.btn{padding:12px 26px;border-radius:14px;font-weight:600;border:1px solid var(--line);background:var(--glass);transition:.25s}
-.btn.primary{background:var(--acc);border-color:var(--acc);box-shadow:0 10px 40px rgba(157,107,255,.35)}
-.btn:hover{transform:translateY(-2px)}
-.video{position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(200,176,255,.35);box-shadow:0 30px 90px rgba(120,70,230,.35)}
-.video video{display:block;width:100%;height:auto;background:#000}
-section{padding:80px 0}
-.kick{color:var(--acc2);font-weight:600;font-size:.95rem;margin-bottom:6px}
-h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.3;margin-bottom:14px}
-.lead{color:var(--muted);font-size:1.12rem;max-width:760px}
-.grid{display:grid;gap:18px}
-.g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1.05fr 1fr;align-items:center;gap:40px}
-@media(max-width:900px){.g3,.g4,.g2{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
-@media(max-width:560px){.g3,.g4{grid-template-columns:1fr}}
-.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;position:relative;overflow:hidden;transition:.3s}
-.card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%);pointer-events:none}
-.card:hover{border-color:rgba(200,176,255,.5);transform:translateY(-4px)}
-.card h3{font-size:1.2rem;margin:10px 0 4px}
-.card p{color:var(--muted);font-size:.98rem}
-.stat{font-size:2.8rem;font-weight:700;direction:ltr;text-align:right}
-.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(157,107,255,.18);border:1px solid rgba(157,107,255,.6)}
-.ic svg{width:26px;height:26px;stroke:var(--acc2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.shot{border-radius:20px;border:1px solid var(--line);width:100%;display:block;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-ul.ticks{list-style:none;margin-top:14px}
-ul.ticks li{padding-right:30px;position:relative;margin:10px 0;color:var(--ink)}
-ul.ticks li::before{content:"";position:absolute;right:0;top:.55em;width:16px;height:16px;border-radius:50%;background:rgba(157,107,255,.25);border:2px solid var(--acc)}
-.formula{margin-top:16px;padding:16px 18px;border-radius:16px;background:rgba(157,107,255,.12);border:1px solid rgba(157,107,255,.45);color:var(--acc2);font-weight:600}
-.vision{background:linear-gradient(90deg,rgba(157,107,255,.22),rgba(157,107,255,.06));border:1px solid rgba(200,176,255,.5);border-radius:26px;padding:30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.vision .chips{display:flex;gap:10px;flex-wrap:wrap}
-.chip{padding:8px 18px;border-radius:99px;border:1px solid rgba(200,176,255,.6);background:rgba(255,255,255,.06);font-weight:600}
-.team .card{text-align:center}
-.avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:1.6rem;font-weight:700;background:linear-gradient(135deg,#c8b0ff,#7c48ec)}
-footer{padding:40px 0 60px;color:var(--muted);text-align:center;border-top:1px solid var(--line);font-size:.95rem}
-.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
-.reveal.in{opacity:1;transform:none}
-.float{animation:float 5s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px)}}
+@media (max-width:520px){.cmp{grid-template-columns:1fr}.explore .grid{grid-template-columns:1fr}.prow{grid-template-columns:96px 1fr}.prow .play{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<canvas class="stars" id="stars"></canvas>
-<nav><div class="wrap">
-  <a class="brand" href="#top"><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ded0ff"/><stop offset="1" stop-color="#7c48ec"/></linearGradient></defs><path d="M22 34 A38 38 0 1 1 30 82" fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round"/><path d="M62 56 A22 22 0 1 1 30 46" fill="none" stroke="url(#g)" stroke-width="13" stroke-linecap="round"/></svg>مَجاز</a>
-  <div class="links"><a href="#problem">المشكلة</a><a href="#solution">الحل</a><a href="#engine">جوهر الابتكار</a><a href="#app">التطبيق المرافق</a><a href="#team">الفريق</a><a href="docs/MIJAZ-Project-File.pdf">ملف المشروع</a></div>
-</div></nav>
+<header id="nav"></header>
 
-<header class="hero" id="top"><div class="wrap">
-  <span class="pill reveal">مسابقة الأحساء الدولية للابتكارات والاختراعات</span>
-  <h1 class="reveal">مَجاز<span class="lat">MIJAZ</span></h1>
-  <p class="tag reveal">التقنية تتكيّف معك، لا العكس</p>
-  <div class="btns reveal">
-    <a class="btn primary" href="#video">شاهد الفيديو</a>
-    <a class="btn" href="docs/MIJAZ-Project-File.pdf">ملف المشروع (PDF)</a>
-    <a class="btn" href="https://github.com/Sattam-AL/MIJAZ/tree/main/prototype">كود النموذج الأولي</a>
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="enter">
+      <h1>حركةٌ تقصدها تُنفَّذ، وحركةٌ لا تقصدها تُتجاهَل.</h1>
+      <p class="lead">مَجاز سوار ذكي يقرأ حركة الساعد ونشاط العضلات، ويميّز بالذكاء الاصطناعي الحركة المقصودة من الرعشة والحركة العشوائية؛ ليتفاعل من يواجهون صعوبات حركية مع أجهزتهم باستقلالية وأمان.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="simulator.html">جرّب المحاكي</a>
+        <a class="btn btn-ghost" href="how.html">كيف يعمل</a>
+      </div>
+      <p class="context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z"/></svg>مشارك في معرض الابتكار الصحي السابع، مسار الابتكار الصحي</p>
+    </div>
+
+    <div class="stage live" aria-label="عرض حي لقرار السوار">
+      <div class="viewport" id="hero3d">
+        <div class="hud">
+          <div class="now">يحلّل السوار الآن<b id="nowLabel">وضع الراحة</b></div>
+          <div class="verdict" id="verdict" aria-live="polite"><div class="v-title" id="vTitle">بانتظار حركة</div><div class="v-sub" id="vSub">لا يُنفَّذ شيء دون قصد</div></div>
+        </div>
+      </div>
+      <div class="scope">
+        <div class="legend"><span><i style="background:#B9A6FF"></i>حركة الساعد (IMU)</span><span><i style="background:#F2B124"></i>نشاط العضلات (sEMG)</span><span>الأحدث على اليسار</span></div>
+        <canvas id="heroTrace" aria-hidden="true"></canvas>
+        <div class="conf">
+          <div class="row"><span>ثقة النموذج بأن الحركة مقصودة</span><b id="confVal">--</b></div>
+          <div class="meter" id="meter"><div class="fill" id="confFill"></div><div class="tick" style="right:45%"></div><div class="tick" style="right:85%"></div></div>
+          <div class="row" style="margin-top:6px"><span>رفض</span><span>طلب تأكيد</span><span>تنفيذ</span></div>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="video reveal" id="video">
-    <video controls playsinline preload="metadata" poster="assets/poster.jpg"><source src="assets/mijaz-video.mp4" type="video/mp4"></video>
+</section>
+
+<section class="sec sec-alt problem">
+  <div class="wrap">
+    <div class="sec-head" style="margin:0">
+      <h2>الأجهزة لا تفرّق بين ما تقصده اليد وما يصدر عنها</h2>
+      <p class="lead">صُمّمت الشاشات والأزرار ليدٍ ثابتة وأصابع دقيقة. ومن يواجه رعشة أو صعوبة في التحكم الحركي يدفع ثمن هذا التصميم في كل مهمة يومية.</p>
+    </div>
+    <div class="pains">
+      <div class="pain">
+        <svg viewBox="0 0 72 56" fill="none" stroke="#5A34C8" stroke-width="2.4" stroke-linecap="round"><rect x="14" y="4" width="30" height="48" rx="6"/><circle cx="29" cy="20" r="4" fill="#E7E0FB"/><path d="M46 30c4-3 8 3 12 0s8 3 12 0" stroke="#C93D58"/><path d="M24 38h10"/></svg>
+        <div><h3>أوامر لم يقصدها المستخدم</h3><p>تُسجَّل الحركة العشوائية لمسةً أو أمرًا، فيُفتح تطبيق أو يُرسل طلب دون قصد.</p></div>
+      </div>
+      <div class="pain">
+        <svg viewBox="0 0 72 56" fill="none" stroke="#5A34C8" stroke-width="2.4" stroke-linecap="round"><rect x="6" y="14" width="60" height="30" rx="8"/><rect x="14" y="22" width="10" height="14" rx="3" fill="#E7E0FB"/><rect x="31" y="22" width="10" height="14" rx="3"/><rect x="48" y="22" width="10" height="14" rx="3"/><path d="M30 10l6 6M44 8l-4 7" stroke="#D99A0B"/></svg>
+        <div><h3>صعوبة في إنجاز ما يقصده</h3><p>الأزرار الصغيرة والقوائم المزدحمة تتطلب ثباتًا لا يتوفر للمستخدم دائمًا.</p></div>
+      </div>
+      <div class="pain">
+        <svg viewBox="0 0 72 56" fill="none" stroke="#5A34C8" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="18" r="8"/><path d="M10 48c2-10 8-15 14-15s12 5 14 15"/><circle cx="52" cy="22" r="6" stroke="#7C7699"/><path d="M42 48c1-7 5-11 10-11s9 4 10 11" stroke="#7C7699"/></svg>
+        <div><h3>الاعتماد على الآخرين</h3><p>يلجأ المستخدم إلى غيره في مهام بسيطة، فتتراجع استقلاليته وخصوصيته.</p></div>
+      </div>
+      <div class="pain">
+        <svg viewBox="0 0 72 56" fill="none" stroke="#5A34C8" stroke-width="2.4" stroke-linecap="round"><path d="M4 40c6 0 6-14 12-14s6 10 12 10 6-22 12-22 6 16 12 16 6-8 12-8 6 6 6 6"/><path d="M4 50h64" stroke="#D9D3EA"/></svg>
+        <div><h3>حالة تتغير من شخص إلى آخر</h3><p>تختلف شدة الأعراض بين الأشخاص ومع الوقت، والأجهزة الحالية لا تتكيّف مع هذا التفاوت.</p></div>
+      </div>
+    </div>
   </div>
-</div></header>
+</section>
 
-<section id="problem"><div class="wrap">
-  <p class="kick reveal">المشكلة</p>
-  <h2 class="reveal">التقنية اليوم تفرض طريقة واحدة للتفاعل</h2>
-  <p class="lead reveal">اللمس والقراءة والكتابة والتحكم اليدوي الدقيق لا تناسب الجميع، فيضطر كثيرون إلى الاعتماد على غيرهم في أبسط المهام الرقمية.</p>
-  <div class="grid g3" style="margin-top:30px">
-    <div class="card reveal"><div class="stat" data-count="1.8" data-dec="1" data-suf="%">1.8%</div><h3>من سكان المملكة لديهم إعاقة</h3><p>تعداد 2022</p></div>
-    <div class="card reveal"><div class="stat" data-count="58" data-dec="0" data-suf="%">58%</div><h3>من ذوي الإعاقة يحتاجون أدوات مساندة</h3><p>مسح الإعاقة 2023</p></div>
-    <div class="card reveal"><div class="stat" data-count="1.76" data-dec="2" data-suf=" M">1.76 M</div><h3>شخص بعمر 60 سنة فأكثر</h3><p>إحصاءات كبار السن 2025</p></div>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>ثلاث قدرات تعمل معًا داخل السوار</h2>
+    </div>
+    <div class="caps">
+      <div class="cap">
+        <div>
+          <h3>يميّز الحركة المقصودة من الرعشة</h3>
+          <p>الرعشة تميل إلى إيقاع منتظم يتكرر بسرعة، أما الحركة المقصودة فتبدأ بانقباض عضلي واضح ومستمر وتسلك مسارًا سلسًا. يقرأ النموذج هذه الفروق في أجزاء من الثانية، ويقرر قبل أي تنفيذ.</p>
+          <a href="how.html">تفاصيل نموذج التمييز</a>
+        </div>
+        <div class="art">
+          <div class="cmp">
+            <figure><canvas id="cmpTremor" aria-label="إشارة رعشة منتظمة"></canvas><figcaption><span>رعشة منتظمة</span><span class="chip stop">تُرفض</span></figcaption></figure>
+            <figure><canvas id="cmpIntent" aria-label="إشارة حركة مقصودة"></canvas><figcaption><span>حركة مقصودة</span><span class="chip go">تُنفَّذ</span></figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <div class="cap">
+        <div>
+          <h3>يتعلّم نمط حركتك أنت</h3>
+          <p>في جلسة معايرة قصيرة يسجّل السوار وضع الراحة والحركات المقصودة لكل مستخدم، ثم يضبط حدود الثقة على مقاسه. ومع الاستخدام يمكن إعادة المعايرة متى تغيّرت الحالة.</p>
+          <a href="simulator.html#calibrate">جرّب المعايرة في المحاكي</a>
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 480 240" role="img" aria-label="حدود الثقة قبل المعايرة وبعدها" style="direction:ltr">
+            <defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#5A34C8" stop-opacity=".0"/><stop offset="1" stop-color="#5A34C8" stop-opacity=".18"/></linearGradient></defs>
+            <text x="456" y="26" text-anchor="end" font-size="14" fill="#514A70" font-family="Plex">توزيع درجات الثقة لمستخدم واحد</text>
+            <line x1="24" y1="196" x2="456" y2="196" stroke="#D9D3EA"/>
+            <path d="M24 196 C70 196 80 110 120 110 C160 110 170 196 216 196" fill="rgba(201,61,88,.14)" stroke="#C93D58" stroke-width="2"/>
+            <path d="M210 196 C270 196 300 150 340 120 C380 92 400 60 456 70 L456 196 Z" fill="rgba(18,145,109,.12)" stroke="#12916D" stroke-width="2"/>
+            <line x1="250" y1="44" x2="250" y2="200" stroke="#D99A0B" stroke-width="2" stroke-dasharray="5 5"/>
+            <line x1="226" y1="44" x2="226" y2="200" stroke="#5A34C8" stroke-width="2.5"/>
+            <text x="120" y="96" text-anchor="middle" font-size="13.5" fill="#C93D58" font-family="Plex">رعشة وحركة عشوائية</text>
+            <text x="380" y="58" text-anchor="middle" font-size="13.5" fill="#12916D" font-family="Plex">حركات مقصودة</text>
+            <text x="256" y="222" text-anchor="start" font-size="12.5" fill="#9a6c00" font-family="Plex">حد عام</text>
+            <text x="222" y="222" text-anchor="end" font-size="12.5" fill="#5A34C8" font-family="Plex">حد شخصي بعد المعايرة</text>
+          </svg>
+        </div>
+      </div>
+      <div class="cap">
+        <div>
+          <h3>يُخبرك بالاهتزاز، ولا يخاطر</h3>
+          <p>لكل نتيجة نمط اهتزاز يفهمه المستخدم دون النظر إلى شاشة. وإذا كانت الإشارة غير واضحة يتوقف السوار ويطلب التأكيد، والأوامر الحساسة تحتاج ثقة أعلى قبل التنفيذ.</p>
+          <a href="how.html#haptics">لغة الاهتزاز كاملة</a>
+        </div>
+        <div class="art">
+          <div class="pulse-rows">
+            <div class="prow"><b>تم التنفيذ</b><div class="bars"><span style="width:22px"></span></div><button class="btn btn-ghost btn-sm play" data-k="accept">جرّب النمط</button></div>
+            <div class="prow"><b>يحتاج تأكيدًا</b><div class="bars"><span style="width:96px;background:#D99A0B"></span></div><button class="btn btn-ghost btn-sm play" data-k="confirm">جرّب النمط</button></div>
+            <div class="prow"><b>لم يُنفَّذ</b><div class="bars"><span style="width:20px;background:#C93D58"></span><span class="gap" style="width:26px"></span><span style="width:20px;background:#C93D58"></span></div><button class="btn btn-ghost btn-sm play" data-k="reject">جرّب النمط</button></div>
+            <p class="small">على الجوال سيهتز جهازك بالنمط نفسه، إن كان المتصفح يدعم ذلك.</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-  <p class="reveal" style="color:var(--muted);margin-top:14px;font-size:.9rem">المصدر: الهيئة العامة للإحصاء</p>
-</div></section>
+</section>
 
-<section id="overview"><div class="wrap">
-  <p class="kick reveal">نظرة عامة</p>
-  <h2 class="reveal">مَجاز في لوحة واحدة</h2>
-  <img class="shot reveal" src="assets/overview.jpg" alt="لوحة تعريفية بسوار مَجاز: التصميم والمكونات ووسائل التفاعل والمحرك والتطبيق وآلية العمل" style="width:100%;margin-top:24px">
-</div></section>
-
-<section id="solution"><div class="wrap grid g2">
-  <div>
-    <p class="kick reveal">الحل</p>
-    <h2 class="reveal">سوار ذكي يفهمك بأكثر من طريقة</h2>
-    <p class="lead reveal">يستقبل مَجاز الأوامر بالصوت أو الحركة أو إشارات العضلات، ويرد بالاهتزاز، دون الحاجة إلى شاشة.</p>
-    <ul class="ticks reveal"><li>حساسات إشارات عضلية (EMG)</li><li>حساس حركة (IMU)</li><li>ميكروفون للأوامر الصوتية باللهجة السعودية</li><li>محرك اهتزاز للاستجابة اللمسية</li></ul>
+<section class="sec sec-alt explore">
+  <div class="wrap">
+    <div class="sec-head"><h2>استكشف المشروع</h2><p class="lead">كل صفحة تعرض جانبًا من مَجاز بالرسم والحركة، والمحاكي يجمعها في تجربة واحدة.</p></div>
+    <div class="grid">
+      <a class="tile main" href="simulator.html">
+        <div class="thumb"><svg viewBox="0 0 200 110"><path d="M0 70 C20 70 22 40 34 40 S50 90 62 90 76 30 90 30 106 72 120 72 134 60 150 60 170 66 200 66" fill="none" stroke="#B9A6FF" stroke-width="2.5"/><rect x="118" y="0" width="56" height="110" fill="rgba(25,192,143,.16)"/><circle cx="40" cy="22" r="8" fill="#F2B124"/><path d="M40 32v10" stroke="#F2B124" stroke-width="3"/></svg></div>
+        <h3>المحاكي</h3><p>جرّب الحركات واضبط الرعشة وشاهد القرار لحظيًا.</p>
+      </a>
+      <a class="tile" href="how.html">
+        <div class="thumb"><svg viewBox="0 0 200 110" fill="none" stroke="#B9A6FF" stroke-width="2"><rect x="150" y="40" width="34" height="30" rx="6"/><rect x="104" y="40" width="34" height="30" rx="6"/><rect x="58" y="40" width="34" height="30" rx="6"/><rect x="12" y="40" width="34" height="30" rx="6" stroke="#19C08F"/><path d="M150 55h-12M104 55H92M58 55H46"/></svg></div>
+        <h3>كيف يعمل</h3><p>مراحل القرار من الحساس إلى الاهتزاز.</p>
+      </a>
+      <a class="tile" href="device.html">
+        <div class="thumb"><svg viewBox="0 0 200 110" fill="none"><ellipse cx="100" cy="66" rx="64" ry="24" stroke="#8B6CF0" stroke-width="7"/><rect x="74" y="20" width="52" height="18" rx="6" fill="#2a1f5c" stroke="#B9A6FF" stroke-width="1.5"/><rect x="74" y="44" width="52" height="8" rx="3" fill="#1b4a52"/><rect x="78" y="60" width="44" height="12" rx="4" fill="#b9b6c8"/></svg></div>
+        <h3>السوار</h3><p>المكونات الداخلية في عرض ثلاثي الأبعاد.</p>
+      </a>
+      <a class="tile" href="app.html">
+        <div class="thumb"><svg viewBox="0 0 200 110" fill="none"><rect x="74" y="8" width="52" height="96" rx="10" stroke="#B9A6FF" stroke-width="2"/><rect x="82" y="26" width="36" height="8" rx="3" fill="#19C08F" opacity=".7"/><rect x="82" y="40" width="36" height="8" rx="3" fill="#F0506E" opacity=".7"/><rect x="82" y="54" width="36" height="8" rx="3" fill="#F2B124" opacity=".7"/></svg></div>
+        <h3>التطبيق</h3><p>الأوامر والمعايرة والسجل والإعدادات.</p>
+      </a>
+      <a class="tile" href="plan.html">
+        <div class="thumb"><svg viewBox="0 0 200 110" fill="none" stroke-width="10" stroke-linecap="round"><path d="M180 34h-20" stroke="#8B6CF0"/><path d="M152 52h-40" stroke="#B9A6FF"/><path d="M104 70H64" stroke="#8B6CF0"/><path d="M56 88H36" stroke="#19C08F"/></svg></div>
+        <h3>الخطة والفريق</h3><p>مراحل التنفيذ والتقييم والضوابط.</p>
+      </a>
+    </div>
   </div>
-  <img class="shot reveal float" src="assets/bracelet.jpg" alt="مفهوم سوار مَجاز ومكوناته">
-</div></section>
+</section>
 
-<section><div class="wrap">
-  <p class="kick reveal">وسائل التفاعل</p>
-  <h2 class="reveal">أربع طرق للتفاعل في جهاز واحد</h2>
-  <div class="grid g4" style="margin-top:26px">
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h3>الصوت</h3><p>أوامر منطوقة تفهم اللهجة السعودية</p></div>
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9"/><path d="M6 8a8 8 0 0 1 12 0"/></svg></div><h3>الإيماءات</h3><p>تحكم بحركات بسيطة دون لمس أي شاشة</p></div>
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 12h4l2-6 3 12 3-15 2 9h6"/></svg></div><h3>الإشارات العضلية</h3><p>أوامر بشد عضلات الساعد دون تحريك اليد</p></div>
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9l-1 3 1 3M20 9l1 3-1 3"/></svg></div><h3>الاستجابة اللمسية</h3><p>اهتزاز يؤكد الأمر وينبّه المستخدم</p></div>
+<section class="sec-tight">
+  <div class="wrap">
+    <div class="note-band">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      <p><b>نظام مساعد، لا جهاز طبي.</b> مَجاز يحسّن التفاعل مع الأجهزة والمهام اليومية، ولا يشخّص الأمراض أو يعالج الرعشة. والأرقام في المحاكاة توضيحية إلى حين إجراء الاختبارات الفعلية.</p>
+    </div>
   </div>
-</div></section>
+</section>
+</main>
 
-<section id="engine"><div class="wrap grid g2">
-  <img class="shot reveal" src="assets/engine.jpg" alt="محرك التفاعل المتكيف">
-  <div>
-    <p class="kick reveal">جوهر الابتكار</p>
-    <h2 class="reveal">محرك التفاعل المتكيّف</h2>
-    <p class="lead reveal">يقيس المحرك نجاح كل وسيلة مع كل مستخدم، ويتوقف عندما يشك، ويقترح الوسيلة الأنسب عند تكرار المحاولات الفاشلة. مثال: إذا فشلت الإيماءة مرتين، يقترح الصوت.</p>
-    <div class="formula reveal">مؤشر ملاءمة الوسيلة = (وزن ١ × نسبة النجاح) + (وزن ٢ × سرعة التنفيذ) − (وزن ٣ × المحاولات الزائدة)</div>
-    <ul class="ticks reveal"><li>درجة ثقة لكل أمر من 0 إلى 1</li><li>خوارزمية Contextual Bandit تراعي الضجيج والرعشة</li><li>ملف تفاعل شخصي يتحدّث بعد كل محاولة</li></ul>
-  </div>
-</div></section>
+<footer id="foot"></footer>
 
-<section id="safe"><div class="wrap grid g2">
-  <div>
-    <p class="kick reveal">الأمان أولًا</p>
-    <h2 class="reveal">التوقف الآمن</h2>
-    <p class="lead reveal">لا يُنفَّذ أي أمر حساس مثل الدفع إلا بثقة كافية. وإذا كانت الثقة أقل من الحد المطلوب، يتوقف السوار ويطلب تأكيدًا قبل التنفيذ.</p>
-  </div>
-  <img class="shot reveal" src="assets/safe.jpg" alt="التوقف الآمن">
-</div></section>
+<script type="module">
+import { reduceMotion, vibrate } from './assets/js/common.js';
+import { MotionSim, TraceView, features, classify, decide, FS } from './assets/js/signal.js';
+import { mountBracelet } from './assets/js/bracelet3d.js';
 
-<section id="app"><div class="wrap grid g2">
-  <img class="shot reveal" src="assets/app.jpg" alt="التطبيق المرافق">
-  <div>
-    <p class="kick reveal">التطبيق المرافق</p>
-    <h2 class="reveal">تطبيق يربطك بمن تثق به</h2>
-    <p class="lead reveal">يتابع المرافق ويساعد عند الحاجة، بصلاحيات يحددها المستخدم نفسه.</p>
-    <ul class="ticks reveal"><li>تنبيهات العمليات المهمة مثل الدفع</li><li>طلب مساعدة واتصال سريع</li><li>سقف للصرف اليومي</li><li>تخصيص وسائل التفاعل والأوامر</li></ul>
-  </div>
-</div></section>
+const b = mountBracelet(document.getElementById('hero3d'), { controls: true, tilt: 0.5, distance: 4.3 });
+const sim = new MotionSim({ tremorAmp: 0.3, tremorFreq: 5.5 });
+const view = new TraceView(document.getElementById('heroTrace'), { seconds: 5 });
+const $ = id => document.getElementById(id);
+const NAMES = { tremor: 'رعشة', intent: 'حركة مقصودة', ambiguous: 'حركة غير واضحة', intentTremor: 'حركة مقصودة مع رعشة' };
+const script = ['tremor', 'intent', 'ambiguous', 'intent', 'bump'];
+let si = 0, idle = 0;
 
-<section><div class="wrap">
-  <div class="vision reveal">
-    <div><p style="color:var(--muted)">يدعم مستهدفات</p><h2 style="margin:0">رؤية المملكة 2030</h2></div>
-    <div class="chips"><span class="chip">جودة الحياة</span><span class="chip">تمكين ذوي الإعاقة</span><span class="chip">التحول الرقمي</span></div>
-  </div>
-</div></section>
+function setConf(c) { $('confVal').textContent = c == null ? '--' : Math.round(c * 100) + '%'; $('confFill').style.width = (c == null ? 0 : c * 100) + '%'; }
 
-<section id="team" class="team"><div class="wrap">
-  <p class="kick reveal">الفريق</p>
-  <h2 class="reveal">فريق مَجاز</h2>
-  <div class="grid g3" style="margin-top:26px">
-    <div class="card reveal"><div class="avatar">ل</div><h3>لمى</h3><p>تطوير الفكرة، ودراسة احتياج المستخدمين، ونموذج العمل، والعرض</p></div>
-    <div class="card reveal"><div class="avatar">س</div><h3>سطام الشمري</h3><p>العتاد والحساسات، ومحرك التفاعل المتكيف، وتطبيق الجوال</p></div>
-    <div class="card reveal"><div class="avatar">أ</div><h3>أريام التمياط</h3><p>نماذج الذكاء الاصطناعي للتعرف، وطباعة الغلاف ثلاثي الأبعاد</p></div>
-  </div>
-</div></section>
+sim.onEpisodeEnd = (ep) => {
+  sim.advance(0.08);
+  const f = features(sim.window(Math.round((ep.dur + 0.2) * FS)));
+  const c = classify(f), d = decide(c);
+  view.mark(ep.startIdx, sim.count, d.kind);
+  setConf(c);
+  const v = $('verdict'); v.dataset.kind = d.kind;
+  $('vTitle').textContent = d.label;
+  $('vSub').textContent = { accept: 'حركة مقصودة، نُفّذ الأمر', confirm: 'إشارة غير واضحة، اثبت للتأكيد', reject: ep.type === 'bump' ? 'حركة عشوائية، تجاهلها السوار' : 'حركة غير مقصودة، تجاهلها السوار' }[d.kind];
+  b.setState(d.kind); b.pulse(d.kind);
+  setTimeout(() => { b.setState('idle'); $('nowLabel').textContent = 'وضع الراحة'; }, 1600);
+};
 
-<footer><div class="wrap">
-  <p>مَجاز | MIJAZ — منظومة التفاعل الذكي المتكيّف · مسابقة الأحساء الدولية للابتكارات والاختراعات</p>
-  <p style="margin-top:6px"><a href="docs/MIJAZ-Project-File.pdf" style="color:var(--acc2)">ملف المشروع</a> · <a href="https://github.com/Sattam-AL/MIJAZ/tree/main/prototype" style="color:var(--acc2)">كود النموذج الأولي</a></p>
-</div></footer>
+if (reduceMotion) {
+  // static: run the script once and draw the result
+  script.slice(0, 3).forEach(t => { sim.advance(0.6); sim.trigger(t); while (sim.busy()) sim.step(); });
+  sim.advance(0.4); view.draw(sim);
+} else {
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    acc += Math.min(0.1, (now - last) / 1000); last = now;
+    const k = Math.floor(acc * FS); if (k) { for (let i = 0; i < k; i++) sim.step(); acc -= k / FS; }
+    if (!sim.busy()) { idle += k / FS; if (idle > 1.9) { idle = 0; const t = script[si++ % script.length]; sim.trigger(t); $('nowLabel').textContent = t === 'bump' ? 'حركة عشوائية' : NAMES[t]; $('verdict').dataset.kind = ''; $('vTitle').textContent = 'يحلّل…'; $('vSub').textContent = 'يقارن الإشارة بنمطك'; } }
+    view.draw(sim);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
 
-<script>
-// reveal on scroll
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);
-  const s=e.target.querySelector?.('[data-count]')||(e.target.dataset&&e.target.dataset.count?e.target:null); if(s)count(s);}}),{threshold:.15});
-document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4)*90+'ms';io.observe(el)});
-function count(el){const to=+el.dataset.count,dec=+el.dataset.dec,suf=el.dataset.suf||'';let t0=null;
-  const step=ts=>{if(!t0)t0=ts;const p=Math.min(1,(ts-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec)+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-// stars
-const c=document.getElementById('stars'),x=c.getContext('2d');let W,H,P=[];
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.round(W*H/22000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,s:Math.random()*.25+.05,p:Math.random()*6}))}
-rs();addEventListener('resize',rs);
-(function loop(t){x.clearRect(0,0,W,H);for(const s of P){s.y-=s.s;if(s.y<-5)s.y=H+5;const a=.25+.35*(.5+.5*Math.sin(t/900+s.p));x.fillStyle=`rgba(200,176,255,${a})`;x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()}requestAnimationFrame(loop)})(0);
+// static comparison drawings
+function drawStatic(id, type) {
+  const s = new MotionSim({ tremorAmp: 0.45, tremorFreq: 6, restTremor: false }); s.advance(0.4); s.trigger(type); while (s.busy()) s.step(); s.advance(0.3);
+  const tv = new TraceView(document.getElementById(id), { seconds: 2.2, theme: 'light' }); tv.draw(s);
+  new ResizeObserver(() => tv.draw(s)).observe(document.getElementById(id));
+}
+drawStatic('cmpTremor', 'tremor'); drawStatic('cmpIntent', 'intent');
+
+document.querySelectorAll('.play').forEach(btn => btn.addEventListener('click', () => {
+  vibrate(btn.dataset.k);
+  const bars = btn.parentElement.querySelectorAll('.bars span:not(.gap)');
+  bars.forEach(s => s.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.9)' }, { transform: 'scaleY(1)' }], { duration: 380, iterations: 1 }));
+}));
 </script>
 </body>
 </html>

@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المحاكي | مَجاز MIJAZ</title>
+<meta name="description" content="محاكي تفاعلي لسوار مَجاز: جرّب الحركة المقصودة والرعشة والحركة غير الواضحة، وشاهد قرار السوار والاهتزاز وتنفيذ الأمر لحظيًا.">
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<style>
+.page-hero{padding:48px 0 28px}
+.page-hero .wrap{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.sim{padding:18px;display:grid;gap:16px;grid-template-columns:290px minmax(0,1fr) 290px;grid-template-areas:"ctl scene scene" "ctl sig phone"}
+.pane{position:relative;z-index:1;background:rgba(29,21,69,.7);border:1px solid var(--stage-line);border-radius:16px;padding:16px}
+.pane h3{font-size:15px;font-weight:600;color:var(--stage-dim);margin-bottom:12px;font-family:var(--body)}
+.ctl{grid-area:ctl;display:flex;flex-direction:column;gap:18px}
+.scene{grid-area:scene;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;padding:0;background:none;border:0}
+.sig{grid-area:sig}
+.phone-pane{grid-area:phone;display:flex;justify-content:center;align-items:flex-start;background:none;border:0;padding:0}
+.feat .f b{font-size:18px}
+
+/* controls */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(19,12,46,.8);border:1px solid var(--stage-line);border-radius:12px;padding:4px;gap:4px}
+.seg button{all:unset;cursor:pointer;text-align:center;padding:9px 6px;border-radius:9px;font-size:14px;color:var(--stage-dim)}
+.seg button[aria-pressed=true]{background:var(--violet);color:#fff;font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--violet-2)}
+.actions{display:grid;gap:8px}
+.act{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:rgba(19,12,46,.75);border:1px solid var(--stage-line);color:var(--stage-ink);font-size:15px;transition:border-color .2s,background .2s}
+.act:hover{border-color:var(--violet-2)}
+.act:focus-visible{outline:2px solid var(--violet-2)}
+.act[disabled]{opacity:.45;cursor:not-allowed}
+.act svg{width:34px;height:22px;flex:none}
+.act kbd{margin-inline-start:auto;font-family:var(--body);font-size:12px;color:var(--stage-dim);border:1px solid var(--stage-line);border-radius:6px;padding:1px 7px}
+.field{display:grid;gap:6px}
+.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--stage-ink)}
+.field label output{color:var(--stage-dim);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#8B6CF0}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--stage-ink);cursor:pointer}
+.toggle input{appearance:none;width:40px;height:23px;border-radius:999px;background:#3a3170;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;right:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle input:checked{background:var(--violet-2)}
+.toggle input:checked::after{transform:translateX(-17px)}
+.calib-status{font-size:13.5px;color:var(--stage-dim);line-height:1.6}
+.calib-status b{color:var(--stage-ink)}
+.btn-stage{background:#fff;color:var(--stage);width:100%}
+.btn-stage:hover{background:var(--violet-soft)}
+.btn-line{background:transparent;color:var(--stage-ink);border-color:var(--stage-line);width:100%}
+.btn-line:hover{border-color:var(--violet-2)}
+
+/* room */
+.room{position:relative;background:linear-gradient(#21184d,#170f38);border:1px solid var(--stage-line);border-radius:16px;overflow:hidden;min-height:330px}
+.room svg{width:100%;height:100%;position:absolute;inset:0}
+.room .cap{position:absolute;inset:auto 14px 12px;display:flex;justify-content:space-between;font-size:13px;color:var(--stage-dim)}
+.room .cap b{color:var(--stage-ink);font-weight:600}
+#cone{transition:opacity .5s}
+#bulb{transition:fill .4s}
+#doorLeaf{transition:transform .8s cubic-bezier(.3,.7,.2,1);transform-box:fill-box;transform-origin:100% 50%}
+.target-ring{transition:opacity .3s}
+.bracelet-pane{position:relative;background:radial-gradient(80% 70% at 50% 40%,#2c1f6b,#170f38);border:1px solid var(--stage-line);border-radius:16px;min-height:330px;overflow:hidden}
+.bracelet-pane canvas{position:absolute;inset:0}
+.bracelet-pane .tag{position:absolute;top:12px;right:14px;font-size:13px;color:var(--stage-dim);z-index:2}
+.bracelet-pane .tag b{display:block;font-family:var(--head);font-size:18px;color:var(--stage-ink);font-weight:600}
+.prompt{position:absolute;inset:auto 12px 12px;z-index:3;background:rgba(19,12,46,.92);border:1px solid #f2b124;border-radius:14px;padding:12px;display:none}
+.prompt.show{display:block;animation:enter .3s both}
+.prompt p{font-size:14px;color:var(--stage-ink);margin-bottom:10px}
+.prompt .row{display:flex;gap:8px}
+.prompt .btn{flex:1;padding:10px}
+.timer{height:3px;background:#f2b124;border-radius:2px;margin-top:10px;transform-origin:right}
+
+/* signals */
+.sig canvas{width:100%;height:170px;display:block}
+.sig .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--stage-dim);margin-bottom:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px;vertical-align:middle}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.feat .f{background:rgba(19,12,46,.6);border:1px solid var(--stage-line);border-radius:12px;padding:10px 12px}
+.feat .f span{display:block;font-size:12.5px;color:var(--stage-dim);line-height:1.4;min-height:34px}
+.feat .f b{font-family:var(--head);font-size:20px;color:var(--stage-ink);font-weight:600;font-variant-numeric:tabular-nums}
+.feat .bar{height:4px;background:#2e2560;border-radius:3px;margin-top:6px;overflow:hidden}
+.feat .bar i{display:block;height:100%;width:0;background:var(--violet-2);transition:width .4s;margin-right:0}
+.conf{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}
+.conf .row{display:flex;justify-content:space-between;font-size:13px;color:var(--stage-dim);margin-bottom:6px}
+.conf .row b{color:var(--stage-ink)}
+.meter{position:relative;height:12px;border-radius:999px;background:#2e2560;overflow:visible}
+.meter .zone{position:absolute;inset-block:0;border-radius:999px}
+.meter .fill{position:absolute;inset-block:2px;right:2px;width:0;border-radius:999px;background:#fff;transition:width .3s ease-out}
+.meter .tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff;transition:right .4s}
+.decision{border-radius:14px;padding:12px 14px;border:1px solid var(--stage-line);background:rgba(19,12,46,.6);min-height:68px}
+.decision b{display:block;font-family:var(--head);font-size:18px;font-weight:600;color:var(--stage-ink)}
+.decision span{font-size:13px;color:var(--stage-dim)}
+.decision[data-k=accept]{border-color:#19c08f;background:rgba(25,192,143,.12)}
+.decision[data-k=confirm]{border-color:#f2b124;background:rgba(242,177,36,.12)}
+.decision[data-k=reject]{border-color:#f0506e;background:rgba(240,80,110,.12)}
+.decision[data-k=cancel]{border-color:#a49dcc}
+.eval{margin-top:16px;width:100%;border-collapse:collapse;font-size:13.5px;color:var(--stage-ink)}
+.eval th,.eval td{padding:7px 8px;border-bottom:1px solid var(--stage-line);text-align:center;font-variant-numeric:tabular-nums}
+.eval th{color:var(--stage-dim);font-weight:500}
+.eval th:first-child,.eval td:first-child{text-align:right}
+.eval .bad{color:#ff8aa0;font-weight:600}
+.eval caption{caption-side:top;text-align:right;color:var(--stage-dim);font-size:13px;padding-bottom:6px}
+
+/* phone */
+.phone{width:270px;background:#0b0820;border-radius:38px;padding:10px;box-shadow:0 0 0 1.5px #3a3170,0 24px 60px -20px rgba(0,0,0,.6)}
+.screen{background:var(--paper);border-radius:30px;height:600px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+.notch{height:26px;display:flex;justify-content:center;align-items:center}
+.notch i{width:84px;height:22px;background:#0b0820;border-radius:0 0 14px 14px;margin-top:-6px}
+.app-head{padding:4px 16px 12px;display:flex;justify-content:space-between;align-items:center}
+.app-head b{font-family:var(--head);font-size:19px}
+.conn{font-size:12px;color:var(--go);display:flex;align-items:center;gap:6px}
+.conn::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--go)}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}
+.counts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.counts b{display:block;font-family:var(--head);font-size:20px}
+.counts span{font-size:11.5px;color:var(--ink-2)}
+.log-title{display:flex;justify-content:space-between;padding:14px 16px 6px;font-size:13px;color:var(--ink-2)}
+.log{list-style:none;margin:0;padding:0 12px 12px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:6px}
+.log li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;animation:enter .35s both}
+.log li .dot{width:10px;height:10px;border-radius:50%}
+.log li small{display:block;color:var(--ink-3);font-size:11.5px}
+.log li .pc{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12px}
+.log .empty{background:transparent;border:1px dashed var(--line);color:var(--ink-3);display:block;text-align:center;padding:16px}
+.app-tab{display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-3)}
+.app-tab span.on{color:var(--violet);font-weight:600}
+
+/* calibration wizard */
+.wizard{display:none;flex-direction:column;gap:14px}
+.ctl.calibrating .wizard{display:flex}
+.ctl.calibrating .normal{display:none}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:4px;border-radius:3px;background:#3a3170}
+.steps i.on{background:var(--violet-2)}
+.wiz-body h4{color:var(--stage-ink);font-size:18px;margin-bottom:6px}
+.wiz-body p{font-size:14px;color:var(--stage-dim)}
+.ring{width:110px;height:110px;margin:8px auto}
+.ring circle{fill:none;stroke-width:8}
+.res{display:grid;gap:8px;margin-top:6px}
+.res div{display:flex;justify-content:space-between;font-size:14px;color:var(--stage-dim);border-bottom:1px solid var(--stage-line);padding-bottom:6px}
+.res b{color:var(--stage-ink)}
+.normal{display:flex;flex-direction:column;gap:18px}
+
+.below{padding:48px 0 24px}
+.below .g3 p{color:var(--ink-2);font-size:15.5px;margin-top:6px}
+.below h3{font-size:18px}
+
+@media (max-width:1240px){
+  .sim{grid-template-columns:290px minmax(0,1fr);grid-template-areas:"ctl scene" "ctl sig" "phone phone"}
+  .phone-pane{justify-content:center}
+}
+@media (max-width:860px){
+  .sim{grid-template-columns:1fr;grid-template-areas:"scene" "ctl" "sig" "phone";padding:12px}
+  .scene{grid-template-columns:1fr 1fr;gap:10px}
+  .room,.bracelet-pane{min-height:220px}
+  .room .cap{flex-direction:column;gap:2px;font-size:12px}
+  .bracelet-pane .tag b{font-size:15px}
+  .prompt{inset:auto 6px 6px;padding:10px}
+  .prompt p{font-size:12.5px}
+  .prompt .row{flex-direction:column}
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .conf{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main>
+<section class="page-hero">
+  <div class="wrap">
+    <div class="enter">
+      <h1 style="font-size:clamp(34px,4.2vw,54px)">المحاكي</h1>
+      <p class="lead" style="margin-top:10px">نفّذ حركة، واضبط شدة الرعشة وسرعتها، وشاهد كيف يقرأ السوار الإشارة ويقرر: تنفيذ، أو طلب تأكيد، أو تجاهل. على الجوال يهتز جهازك بنمط السوار نفسه.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="demoBtn" aria-pressed="false">تشغيل العرض التلقائي</button>
+      <button class="btn btn-ghost" id="resetBtn">إعادة الضبط</button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="stage sim" id="sim">
+    <!-- controls -->
+    <div class="pane ctl" id="ctl" aria-label="لوحة التحكم">
+      <div class="normal">
+        <div>
+          <h3>الأمر المرتبط بالحركة</h3>
+          <div class="seg" role="group" aria-label="الأمر">
+            <button id="cmdLamp" aria-pressed="true">تشغيل الإضاءة</button>
+            <button id="cmdDoor" aria-pressed="false">فتح الباب (حساس)</button>
+          </div>
+        </div>
+        <div>
+          <h3>نفّذ حركة</h3>
+          <div class="actions">
+            <button class="act" data-ep="intent"><svg viewBox="0 0 34 22"><path d="M1 16 C8 16 10 4 17 4 S26 16 33 16" fill="none" stroke="#19C08F" stroke-width="2.4"/></svg>حركة مقصودة<kbd>1</kbd></button>
+            <button class="act" data-ep="intentTremor"><svg viewBox="0 0 34 22"><path d="M1 16 C4 15 5 12 7 10 8 7 9 9 10 6 11 3 12 7 13 4 14 2 15 6 17 4 19 3 20 7 22 6 24 9 26 13 33 16" fill="none" stroke="#19C08F" stroke-width="2"/></svg>مقصودة مع رعشة<kbd>2</kbd></button>
+            <button class="act" data-ep="tremor"><svg viewBox="0 0 34 22"><path d="M1 11 L4 5 7 17 10 5 13 17 16 5 19 17 22 5 25 17 28 5 31 17 33 11" fill="none" stroke="#F0506E" stroke-width="2"/></svg>رعشة<kbd>3</kbd></button>
+            <button class="act" data-ep="ambiguous"><svg viewBox="0 0 34 22"><path d="M1 14 C5 14 6 9 9 11 S13 6 16 9 20 13 23 8 28 14 33 13" fill="none" stroke="#F2B124" stroke-width="2.2"/></svg>حركة غير واضحة<kbd>4</kbd></button>
+            <button class="act" data-ep="bump"><svg viewBox="0 0 34 22"><path d="M1 14 H12 L15 3 L18 18 L20 14 H33" fill="none" stroke="#F0506E" stroke-width="2.2"/></svg>ارتطام عشوائي<kbd>5</kbd></button>
+          </div>
+        </div>
+        <div style="display:grid;gap:14px">
+          <h3 style="margin:0">خصائص المستخدم</h3>
+          <div class="field"><label for="amp">شدة الرعشة <output id="ampOut">35%</output></label><input type="range" id="amp" min="0" max="100" value="35"></div>
+          <div class="field"><label for="freq">تردد الرعشة <output id="freqOut">5.5 هرتز</output></label><input type="range" id="freq" min="30" max="120" value="55"></div>
+          <div class="field"><label for="gain">قوة الحركة المقصودة <output id="gainOut">100%</output></label><input type="range" id="gain" min="50" max="150" value="100"></div>
+          <label class="toggle">رعشة أثناء الراحة <input type="checkbox" id="restT" checked></label>
+          <label class="toggle">حركات لا إرادية تلقائية <input type="checkbox" id="autoT"></label>
+          <label class="toggle">اهتزاز الجوال <input type="checkbox" id="hapt" checked></label>
+        </div>
+        <div style="display:grid;gap:10px" id="calibrate">
+          <h3 style="margin:0">المعايرة الشخصية</h3>
+          <p class="calib-status" id="calibStatus"><b>غير مفعّلة.</b> يستخدم السوار حدودًا عامة.</p>
+          <button class="btn btn-stage btn-sm" id="calibBtn">ابدأ المعايرة</button>
+        </div>
+      </div>
+
+      <div class="wizard" aria-live="polite">
+        <div class="steps"><i id="st1"></i><i id="st2"></i><i id="st3"></i></div>
+        <div class="wiz-body" id="wizBody"></div>
+        <div style="display:grid;gap:8px" id="wizBtns"></div>
+      </div>
+    </div>
+
+    <!-- scene -->
+    <div class="scene">
+      <div class="room" aria-label="الغرفة الذكية">
+        <svg viewBox="0 0 420 330" preserveAspectRatio="xMidYMid meet" style="direction:ltr">
+          <defs>
+            <radialGradient id="coneG" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#FFD978" stop-opacity=".55"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient>
+            <radialGradient id="poolG" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD978" stop-opacity=".45"/><stop offset="1" stop-color="#FFD978" stop-opacity="0"/></radialGradient>
+            <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1240"/><stop offset="1" stop-color="#120b2c"/></linearGradient>
+          </defs>
+          <rect x="0" y="262" width="420" height="68" fill="url(#floorG)"/>
+          <line x1="0" y1="262" x2="420" y2="262" stroke="#2E2560"/>
+          <!-- lamp -->
+          <g id="lampG">
+            <polygon id="cone" points="92,92 148,92 230,262 10,262" fill="url(#coneG)" opacity="0"/>
+            <ellipse id="pool" cx="120" cy="268" rx="110" ry="14" fill="url(#poolG)" opacity="0"/>
+            <line x1="120" y1="0" x2="120" y2="58" stroke="#A49DCC" stroke-width="2"/>
+            <path d="M96 92 L106 58 H134 L144 92 Z" fill="#3b2f78" stroke="#8B6CF0" stroke-width="1.5"/>
+            <circle id="bulb" cx="120" cy="96" r="9" fill="#4a4270"/>
+            <rect class="target-ring" id="ringLamp" x="80" y="44" width="80" height="70" rx="14" fill="none" stroke="#B9A6FF" stroke-dasharray="5 5" stroke-width="1.5"/>
+          </g>
+          <!-- door -->
+          <g id="doorG">
+            <rect x="262" y="96" width="112" height="166" fill="#0e0824" stroke="#2E2560" stroke-width="3"/>
+            <g id="doorLeaf"><rect x="266" y="100" width="104" height="162" fill="#2a2058" stroke="#4a3d93" stroke-width="1.5"/>
+              <rect x="278" y="114" width="80" height="60" rx="4" fill="none" stroke="#4a3d93"/>
+              <rect x="278" y="186" width="80" height="62" rx="4" fill="none" stroke="#4a3d93"/>
+              <circle cx="282" cy="184" r="5" fill="#cfcae2"/></g>
+            <g id="lock" transform="translate(318,70)">
+              <circle r="16" fill="#1D1545" stroke="#4a3d93"/>
+              <rect x="-7" y="-2" width="14" height="11" rx="2" fill="#cfcae2"/>
+              <path id="shackle" d="M-4.5 -2 V-6 a4.5 4.5 0 0 1 9 0 V-2" fill="none" stroke="#cfcae2" stroke-width="2.2"/>
+            </g>
+            <rect class="target-ring" id="ringDoor" x="252" y="48" width="132" height="222" rx="14" fill="none" stroke="#B9A6FF" stroke-dasharray="5 5" stroke-width="1.5" opacity="0"/>
+          </g>
+          <!-- hub -->
+          <g transform="translate(196,214)"><rect x="-18" y="-12" width="36" height="24" rx="6" fill="#1D1545" stroke="#4a3d93"/><circle id="hubLed" cx="0" cy="0" r="3.5" fill="#8B6CF0"/></g>
+        </svg>
+        <div class="cap"><span>الإضاءة: <b id="lampState">مطفأة</b></span><span>الباب: <b id="doorState">مقفل</b></span></div>
+      </div>
+      <div class="bracelet-pane" id="b3d">
+        <div class="tag">السوار<b id="bTag">جاهز</b></div>
+        <div class="prompt" id="prompt" role="alertdialog" aria-label="طلب تأكيد">
+          <p id="promptText">الإشارة غير واضحة. اثبت على الحركة للتأكيد، أو ألغِ الأمر.</p>
+          <div class="row"><button class="btn btn-stage btn-sm" id="okBtn">تأكيد الحركة</button><button class="btn btn-line btn-sm" id="noBtn">إلغاء</button></div>
+          <div class="timer" id="timer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- signals -->
+    <div class="pane sig" aria-label="الإشارات والقرار">
+      <div class="legend"><span><i style="background:#B9A6FF"></i>حركة الساعد من حساس IMU</span><span><i style="background:#F2B124"></i>نشاط العضلات من حساس sEMG</span><span>الأحدث على اليسار، آخر 5 ثوانٍ</span></div>
+      <canvas id="trace" aria-hidden="true"></canvas>
+      <div class="feat">
+        <div class="f"><span>قوة الحركة الإرادية</span><b id="fG">--</b><div class="bar"><i id="bG"></i></div></div>
+        <div class="f"><span>انتظام الإيقاع (مؤشر الرعشة)</span><b id="fR">--</b><div class="bar"><i id="bR" style="background:#F0506E"></i></div></div>
+        <div class="f"><span>استمرار انقباض العضلة</span><b id="fS">--</b><div class="bar"><i id="bS" style="background:#19C08F"></i></div></div>
+        <div class="f"><span>التردد الغالب المقدّر</span><b id="fH">--</b><div class="bar"><i id="bH" style="background:#F2B124"></i></div></div>
+      </div>
+      <div class="conf">
+        <div>
+          <div class="row"><span>ثقة النموذج بأن الحركة مقصودة</span><b id="confVal">--</b></div>
+          <div class="meter" id="meter">
+            <div class="zone" id="zR" style="background:rgba(240,80,110,.45)"></div>
+            <div class="zone" id="zC" style="background:rgba(242,177,36,.45)"></div>
+            <div class="zone" id="zA" style="background:rgba(25,192,143,.5)"></div>
+            <div class="fill" id="confFill"></div>
+            <div class="tick" id="tLow"></div><div class="tick" id="tHigh"></div>
+          </div>
+          <div class="row" style="margin-top:8px"><span id="thLow">حد الرفض 45%</span><span id="thHigh">حد التنفيذ 85%</span></div>
+        </div>
+        <div class="decision" id="decision" aria-live="polite"><b>بانتظار حركة</b><span>اختر حركة من اللوحة</span></div>
+      </div>
+      <table class="eval" aria-label="تقييم حي">
+        <caption>تقييم حي لهذه الجلسة: الحركة الفعلية مقابل قرار السوار</caption>
+        <thead><tr><th>الحركة الفعلية</th><th>نُفّذت</th><th>طلبت تأكيدًا</th><th>تجاهلها السوار</th></tr></thead>
+        <tbody>
+          <tr><td>مقصودة</td><td id="e_i_a">0</td><td id="e_i_c">0</td><td id="e_i_r">0</td></tr>
+          <tr><td>غير مقصودة</td><td id="e_u_a">0</td><td id="e_u_c">0</td><td id="e_u_r">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- phone -->
+    <div class="pane phone-pane">
+      <div class="phone" aria-label="التطبيق المرافق">
+        <div class="screen">
+          <div class="notch"><i></i></div>
+          <div class="app-head"><b>مَجاز</b><span class="conn">متصل بالسوار</span></div>
+          <div class="counts">
+            <div><b id="cA" style="color:var(--go)">0</b><span>نُفّذ</span></div>
+            <div><b id="cC" style="color:#9a6c00">0</b><span>تأكيد</span></div>
+            <div><b id="cR" style="color:var(--stop)">0</b><span>تجاهل</span></div>
+          </div>
+          <div class="log-title"><span>سجل المحاولات</span><span id="calibChip">حدود عامة</span></div>
+          <ul class="log" id="log"><li class="empty">لم تُسجَّل محاولات بعد</li></ul>
+          <div class="app-tab"><span class="on">الرئيسية</span><span>المعايرة</span><span>السجل</span><span>الإعدادات</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="below">
+  <div class="wrap">
+    <div class="g3">
+      <div><h3>ماذا تمثّل المؤشرات؟</h3><p>يستخرج النموذج من كل حركة خصائص بسيطة: قوة المسار الإرادي، وانتظام الإيقاع الذي يميّز الرعشة، واستمرار انقباض العضلة. ثم يجمعها في درجة ثقة واحدة.</p></div>
+      <div><h3>لماذا ثلاث نتائج؟</h3><p>القرار ليس نعم أو لا فقط. حين تقع الثقة في المنطقة الوسطى يتوقف السوار ويطلب التأكيد، فلا يُنفَّذ أمر لم يقصده المستخدم. والأوامر الحساسة مثل فتح الباب تحتاج ثقة أعلى.</p></div>
+      <div><h3>حدود المحاكاة</h3><p>الإشارات هنا مولّدة رياضيًا لتوضيح منطق القرار، والنموذج مبسّط وغير مدرَّب على بيانات مرضى. وستُستبدل بإشارات الحساسات الحقيقية ونتائج الاختبار الفعلي.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<script type="module">
+import { vibrate, setHaptics, reduceMotion } from './assets/js/common.js';
+import { MotionSim, TraceView, features, classify, decide, FS, EPISODES } from './assets/js/signal.js';
+import { mountBracelet } from './assets/js/bracelet3d.js';
+
+const $ = id => document.getElementById(id);
+const sim = new MotionSim({ tremorAmp: 0.35, tremorFreq: 5.5 });
+const view = new TraceView($('trace'), { seconds: 5 });
+const b = mountBracelet($('b3d'), { controls: true, tilt: 0.5, distance: 4.5 });
+
+const S = { cmd: 'lamp', calib: null, lamp: false, door: false, pending: null, counts: { accept: 0, confirm: 0, reject: 0 }, auto: false, demo: false, idle: 0, nextAuto: 5 };
+const INTENDED = { intent: true, intentTremor: true, tremor: false, ambiguous: false, bump: false };
+const EV = { i: { a: 0, c: 0, r: 0 }, u: { a: 0, c: 0, r: 0 } };
+const pct = v => Math.round(v * 100) + '%';
+
+// ---------- controls ----------
+function setCmd(c) { S.cmd = c; $('cmdLamp').setAttribute('aria-pressed', c === 'lamp'); $('cmdDoor').setAttribute('aria-pressed', c === 'door'); $('ringLamp').style.opacity = c === 'lamp' ? 1 : 0; $('ringDoor').style.opacity = c === 'door' ? 1 : 0; updateThresholds(); }
+$('cmdLamp').onclick = () => setCmd('lamp'); $('cmdDoor').onclick = () => setCmd('door');
+const bindRange = (id, out, fn, fmt) => { const el = $(id); const upd = () => { fn(+el.value); $(out).textContent = fmt(+el.value); }; el.addEventListener('input', upd); upd(); };
+bindRange('amp', 'ampOut', v => sim.p.tremorAmp = v / 100, v => v + '%');
+bindRange('freq', 'freqOut', v => sim.p.tremorFreq = v / 10, v => (v / 10).toFixed(1) + ' هرتز');
+bindRange('gain', 'gainOut', v => sim.p.gestureGain = v / 100, v => v + '%');
+$('restT').onchange = e => sim.p.restTremor = e.target.checked;
+$('autoT').onchange = e => S.auto = e.target.checked;
+$('hapt').onchange = e => setHaptics(e.target.checked);
+document.querySelectorAll('.act').forEach(btn => btn.addEventListener('click', () => start(btn.dataset.ep)));
+document.addEventListener('keydown', e => { if (e.target.matches('input,textarea')) return; const map = { '1': 'intent', '2': 'intentTremor', '3': 'tremor', '4': 'ambiguous', '5': 'bump' }; if (map[e.key]) start(map[e.key]); });
+
+function setButtons(dis) { document.querySelectorAll('.act').forEach(x => x.disabled = dis); }
+let truth = new Map();
+function start(type) {
+  if (sim.busy() || S.pending) return;
+  const id = sim.trigger(type); truth.set(id, type);
+  setButtons(true);
+  $('bTag').textContent = 'يقرأ الإشارة';
+  b.setState('listen');
+  setDecision(null, 'يحلّل الحركة', 'يقارن الإشارة بالنمط ' + (S.calib ? 'الشخصي' : 'العام'));
+}
+
+// ---------- thresholds ----------
+function thresholds() { const d = decide(0.5, { sensitive: S.cmd === 'door', calib: S.calib }); return { low: d.low, high: d.high }; }
+function updateThresholds() {
+  const { low, high } = thresholds();
+  $('tLow').style.right = `calc(${low * 100}% - 1px)`; $('tHigh').style.right = `calc(${high * 100}% - 1px)`;
+  $('zR').style.right = '0'; $('zR').style.width = low * 100 + '%';
+  $('zC').style.right = low * 100 + '%'; $('zC').style.width = (high - low) * 100 + '%';
+  $('zA').style.right = high * 100 + '%'; $('zA').style.width = (1 - high) * 100 + '%';
+  $('thLow').textContent = 'حد الرفض ' + pct(low); $('thHigh').textContent = 'حد التنفيذ ' + pct(high) + (S.cmd === 'door' ? ' (أمر حساس)' : '');
+}
+updateThresholds();
+
+// ---------- decision ----------
+function setDecision(kind, title, sub) { const d = $('decision'); d.dataset.k = kind || ''; d.innerHTML = `<b>${title}</b><span>${sub}</span>`; }
+function setFeat(f) {
+  const set = (v, val, bar, w) => { $(v).textContent = val; $(bar).style.width = w; };
+  set('fG', pct(f.gesture), 'bG', pct(f.gesture)); set('fR', pct(f.rhythm), 'bR', pct(f.rhythm)); set('fS', pct(f.sustain), 'bS', pct(f.sustain));
+  set('fH', f.rhythm > 0.15 && f.tremorHz ? f.tremorHz.toFixed(1) + ' هرتز' : 'لا إيقاع', 'bH', f.rhythm > 0.15 ? Math.min(100, f.tremorHz / 12 * 100) + '%' : '0%');
+}
+function setConf(c) { $('confVal').textContent = pct(c); $('confFill').style.width = `calc(${c * 100}% - 4px)`; }
+
+sim.onEpisodeEnd = (ep) => {
+  sim.advance(0.06);
+  const f = features(sim.window(Math.round((ep.dur + 0.15) * FS)), S.calib);
+  const c = classify(f, S.calib);
+  const d = decide(c, { sensitive: S.cmd === 'door', calib: S.calib });
+  view.mark(ep.startIdx, sim.count, d.kind);
+  setFeat(f); setConf(c);
+  const type = truth.get(ep.id) || ep.type, intended = INTENDED[type];
+  const row = intended ? EV.i : EV.u; row[d.kind[0]]++; renderEval();
+  if (d.kind === 'confirm') { askConfirm(type, c); return; }
+  finish(d.kind, type, c);
+};
+
+function finish(kind, type, c, viaConfirm = false) {
+  S.counts[kind === 'cancel' ? 'reject' : kind]++; renderCounts();
+  b.setState(kind === 'cancel' ? 'idle' : kind); b.pulse(kind); vibrate(kind);
+  const cmdName = S.cmd === 'lamp' ? (S.lamp ? 'إطفاء الإضاءة' : 'تشغيل الإضاءة') : 'فتح الباب';
+  if (kind === 'accept') { act(); setDecision('accept', 'تم التنفيذ', (viaConfirm ? 'بعد التأكيد: ' : 'حركة مقصودة: ') + cmdName); $('bTag').textContent = 'نُفّذ الأمر'; }
+  else if (kind === 'reject') { setDecision('reject', 'لم يُنفَّذ شيء', type === 'bump' ? 'حركة عشوائية، تجاهلها السوار' : 'حركة غير مقصودة، تجاهلها السوار'); $('bTag').textContent = 'تجاهل الحركة'; }
+  else if (kind === 'cancel') { setDecision('cancel', 'أُلغي الأمر', 'بطلب المستخدم، ولم يُنفَّذ شيء'); $('bTag').textContent = 'أُلغي'; }
+  addLog(kind, type, c, cmdName, viaConfirm);
+  setTimeout(() => { b.setState('idle'); $('bTag').textContent = 'جاهز'; }, 1400);
+  setButtons(false); S.idle = 0;
+}
+
+let promptTimer = null;
+function askConfirm(type, c) {
+  S.pending = { type, c };
+  b.setState('confirm'); b.pulse('confirm'); vibrate('confirm');
+  S.counts.confirm++; renderCounts();
+  setDecision('confirm', 'يحتاج تأكيدًا', 'الثقة في المنطقة الوسطى، فلم يُنفَّذ شيء بعد');
+  $('bTag').textContent = 'بانتظار التأكيد';
+  $('prompt').classList.add('show');
+  const t = $('timer'); t.getAnimations().forEach(a => a.cancel());
+  t.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 7000, fill: 'forwards' });
+  clearTimeout(promptTimer); promptTimer = setTimeout(() => resolveConfirm(false), 7000);
+  if (S.demo) setTimeout(() => resolveConfirm(INTENDED[type]), 2200);
+}
+function resolveConfirm(ok) {
+  if (!S.pending) return;
+  clearTimeout(promptTimer); $('prompt').classList.remove('show');
+  const { type, c } = S.pending; S.pending = null;
+  finish(ok ? 'accept' : 'cancel', type, c, true);
+}
+$('okBtn').onclick = () => resolveConfirm(true); $('noBtn').onclick = () => resolveConfirm(false);
+
+function act() {
+  if (S.cmd === 'lamp') { S.lamp = !S.lamp; }
+  else { S.door = true; clearTimeout(act.t); act.t = setTimeout(() => { S.door = false; renderRoom(); }, 4500); }
+  renderRoom();
+}
+function renderRoom() {
+  $('cone').style.opacity = S.lamp ? 1 : 0; $('pool').style.opacity = S.lamp ? 1 : 0;
+  $('bulb').style.fill = S.lamp ? '#FFE08A' : '#4a4270';
+  $('lampState').textContent = S.lamp ? 'تعمل' : 'مطفأة';
+  $('doorLeaf').style.transform = S.door ? 'scaleX(.55) skewY(-6deg)' : 'none';
+  $('shackle').setAttribute('d', S.door ? 'M-4.5 -2 V-6 a4.5 4.5 0 0 1 9 0 V-8' : 'M-4.5 -2 V-6 a4.5 4.5 0 0 1 9 0 V-2');
+  $('shackle').setAttribute('transform', S.door ? 'translate(0,-3)' : '');
+  $('doorState').textContent = S.door ? 'مفتوح' : 'مقفل';
+}
+function renderCounts() { $('cA').textContent = S.counts.accept; $('cC').textContent = S.counts.confirm; $('cR').textContent = S.counts.reject; }
+function renderEval() {
+  ['a', 'c', 'r'].forEach(k => { $('e_i_' + k).textContent = EV.i[k]; $('e_u_' + k).textContent = EV.u[k]; });
+  $('e_u_a').classList.toggle('bad', EV.u.a > 0); $('e_i_r').classList.toggle('bad', EV.i.r > 0);
+}
+const KCOL = { accept: '#12916D', confirm: '#D99A0B', reject: '#C93D58', cancel: '#7C7699' };
+const KTXT = { accept: 'نُفّذ', reject: 'تجاهل', cancel: 'أُلغي' };
+function addLog(kind, type, c, cmd, via) {
+  const ul = $('log'); ul.querySelector('.empty')?.remove();
+  const li = document.createElement('li');
+  const time = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  li.innerHTML = `<span class="dot" style="background:${KCOL[kind]}"></span><div>${KTXT[kind]}${kind === 'accept' ? ': ' + cmd : ''}<small>${time}${via ? '، بعد طلب تأكيد' : ''}</small></div><span class="pc">${pct(c)}</span>`;
+  ul.prepend(li); while (ul.children.length > 30) ul.lastChild.remove();
+}
+
+// ---------- calibration wizard ----------
+const W = { step: 0, rest: null, intents: [] };
+function wiz(step) {
+  W.step = step; ['st1', 'st2', 'st3'].forEach((s, i) => $(s).classList.toggle('on', i < step));
+  const body = $('wizBody'), btns = $('wizBtns');
+  if (step === 1) {
+    body.innerHTML = `<h4>ابقَ ساكنًا</h4><p>ضع يدك في وضع الراحة. يسجّل السوار أربع ثوانٍ ليتعرّف على نمط الرعشة لديك إن وُجدت.</p>
+      <svg class="ring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" stroke="#3a3170"/><circle id="ringP" cx="55" cy="55" r="46" stroke="#8B6CF0" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)" stroke-linecap="round"/><text x="55" y="61" text-anchor="middle" fill="#ECE8FF" font-size="18" font-family="Readex" id="ringT">4</text></svg>`;
+    btns.innerHTML = `<button class="btn btn-stage btn-sm" id="wGo">ابدأ التسجيل</button><button class="btn btn-line btn-sm" id="wX">إلغاء المعايرة</button>`;
+    $('wGo').onclick = recordRest; $('wX').onclick = closeWiz;
+  } else if (step === 2) {
+    const n = W.intents.length;
+    body.innerHTML = `<h4>نفّذ الحركة المقصودة</h4><p>نفّذ الحركة التي تريد استخدامها للأوامر ثلاث مرات، بشكلها الطبيعي لديك.</p><p style="margin-top:10px;color:#ECE8FF">تم تسجيل <b>${n}</b> من 3</p>`;
+    btns.innerHTML = `<button class="btn btn-stage btn-sm" id="wDo"${n >= 3 ? ' disabled' : ''}>نفّذ الحركة (${n + 1})</button><button class="btn btn-line btn-sm" id="wX">إلغاء المعايرة</button>`;
+    $('wDo').onclick = recordIntent; $('wX').onclick = closeWiz;
+  } else if (step === 3) {
+    const c = S.calib;
+    body.innerHTML = `<h4>اكتملت المعايرة</h4><p>ضُبطت حدود القرار على نمطك. جرّب الحركة المقصودة مع رعشة الآن وقارن النتيجة.</p>
+      <div class="res"><div>تردد الرعشة المقدّر<b>${c.hz ? c.hz.toFixed(1) + ' هرتز' : 'لا رعشة واضحة'}</b></div><div>متوسط ثقتك قبل المعايرة<b>${pct(c.before)}</b></div><div>متوسط ثقتك بعد المعايرة<b>${pct(c.after)}</b></div><div>حد الرفض الشخصي<b>${pct(c.low)}</b></div></div>`;
+    btns.innerHTML = `<button class="btn btn-stage btn-sm" id="wDone">إنهاء</button>`;
+    $('wDone').onclick = closeWiz;
+  }
+}
+function openWiz() { if (sim.busy() || S.pending) return; $('ctl').classList.add('calibrating'); W.intents = []; W.rest = null; wiz(1); }
+function closeWiz() { $('ctl').classList.remove('calibrating'); renderCalib(); }
+$('calibBtn').onclick = () => { if (S.calib) { S.calib = null; renderCalib(); updateThresholds(); return; } openWiz(); };
+function recordRest() {
+  $('wGo').disabled = true; const t0 = performance.now();
+  const tick = () => {
+    const k = Math.min(1, (performance.now() - t0) / 4000);
+    $('ringP').setAttribute('stroke-dashoffset', 289 * (1 - k)); $('ringT').textContent = Math.ceil(4 - k * 4);
+    if (k < 1) requestAnimationFrame(tick);
+    else { W.rest = sim.window(4 * FS); wiz(2); }
+  };
+  tick();
+}
+function recordIntent() {
+  if (sim.busy()) return;
+  const type = sim.p.tremorAmp > 0.2 ? 'intentTremor' : 'intent';
+  $('wDo').disabled = true;
+  const prev = sim.onEpisodeEnd;
+  sim.trigger(type);
+  sim.onEpisodeEnd = (ep) => {
+    sim.advance(0.06);
+    const win = sim.window(Math.round((ep.dur + 0.15) * FS));
+    view.mark(ep.startIdx, sim.count, 'accept');
+    W.intents.push(features(win));
+    sim.onEpisodeEnd = prev;
+    b.pulse('accept'); vibrate('accept');
+    if (W.intents.length >= 3) computeCalib(); else wiz(2);
+  };
+}
+function computeCalib() {
+  const rf = features(W.rest);
+  const k = 1.35;
+  const zs = W.intents.map(f => -3.1 + 4.3 * f.gesture + 3.1 * f.sustain - 2.4 * f.rhythm - 1.1 * f.emgRhythm);
+  const before = W.intents.reduce((s, f) => s + classify(f), 0) / 3;
+  const zmin = Math.min(...zs.map(z => k * z));
+  const bias = Math.max(0, Math.min(1.4, Math.log(0.93 / 0.07) - zmin));
+  let restEmg = 0; for (const v of W.rest.emg) restEmg += v; restEmg /= W.rest.emg.length;
+  S.calib = { k, bias, low: 0.42, high: 0.85, emgTh: Math.max(0.24, Math.min(0.4, restEmg + 0.2)), hz: rf.rhythm > 0.15 ? rf.tremorHz : 0 };
+  S.calib.before = before;
+  S.calib.after = W.intents.reduce((s, f) => s + classify(f, S.calib), 0) / 3;
+  updateThresholds(); wiz(3);
+}
+function renderCalib() {
+  if (S.calib) { $('calibStatus').innerHTML = `<b>مفعّلة.</b> ${S.calib.hz ? 'تردد الرعشة المقدّر ' + S.calib.hz.toFixed(1) + ' هرتز، و' : ''}حدود القرار مضبوطة على نمطك.`; $('calibBtn').textContent = 'إلغاء المعايرة'; $('calibChip').textContent = 'معايرة شخصية'; }
+  else { $('calibStatus').innerHTML = '<b>غير مفعّلة.</b> يستخدم السوار حدودًا عامة.'; $('calibBtn').textContent = 'ابدأ المعايرة'; $('calibChip').textContent = 'حدود عامة'; }
+}
+
+// ---------- demo script for exhibitions ----------
+const DEMO = [['lamp', 'intent'], ['lamp', 'tremor'], ['lamp', 'ambiguous'], ['lamp', 'intent'], ['lamp', 'bump'], ['door', 'intentTremor'], ['door', 'intent'], ['lamp', 'tremor']];
+let di = 0;
+$('demoBtn').onclick = () => { S.demo = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo); $('demoBtn').textContent = S.demo ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'; S.idle = 1.2; };
+$('resetBtn').onclick = () => location.reload();
+
+// ---------- main loop ----------
+let last = performance.now(), acc = 0;
+function loop(now) {
+  acc += Math.min(0.1, (now - last) / 1000); last = now;
+  const k = Math.floor(acc * FS);
+  for (let i = 0; i < k; i++) sim.step(); acc -= k / FS;
+  if (!sim.busy() && !S.pending && !$('ctl').classList.contains('calibrating')) {
+    S.idle += k / FS;
+    if (S.demo && S.idle > 2.6) { const [cmd, ep] = DEMO[di++ % DEMO.length]; setCmd(cmd); start(ep); }
+    else if (S.auto && !S.demo && S.idle > S.nextAuto) { S.nextAuto = 4 + Math.random() * 4; start(Math.random() < 0.7 ? 'tremor' : 'bump'); }
+  }
+  view.draw(sim);
+  requestAnimationFrame(loop);
+}
+sim.advance(2); requestAnimationFrame(loop);
+setCmd('lamp'); renderRoom();
+</script>
+</body>
+</html>

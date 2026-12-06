@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>السوار | مَجاز MIJAZ</title>
+<meta name="description" content="مكونات سوار مَجاز في عرض ثلاثي الأبعاد قابل للتفكيك: المتحكم، وحساس الحركة، وأقطاب العضلات، ومحرك الاهتزاز، والبطارية.">
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<style>
+.viewer{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr);min-height:560px}
+.viewer .gl{position:relative;min-height:560px}
+.viewer .gl canvas{position:absolute;inset:0}
+.viewer .hint{position:absolute;bottom:16px;right:20px;z-index:2;font-size:13px;color:var(--stage-dim)}
+.side{position:relative;z-index:1;border-right:1px solid var(--stage-line);padding:24px;display:flex;flex-direction:column;gap:18px;background:rgba(19,12,46,.5)}
+.side .field label{display:flex;justify-content:space-between;color:var(--stage-ink);font-size:14.5px;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:#8B6CF0}
+.plist{display:grid;gap:6px}
+.plist button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid transparent;color:var(--stage-ink);font-size:15px}
+.plist button:hover{background:rgba(139,108,240,.1)}
+.plist button[aria-pressed=true]{border-color:var(--violet-2);background:rgba(139,108,240,.16)}
+.plist button:focus-visible{outline:2px solid var(--violet-2)}
+.plist i{width:10px;height:10px;border-radius:50%}
+.plist small{font-size:12px;color:var(--stage-dim)}
+.detail{background:rgba(29,21,69,.8);border:1px solid var(--stage-line);border-radius:14px;padding:16px;min-height:118px}
+.detail h4{color:var(--stage-ink);margin-bottom:6px}
+.detail p{font-size:14.5px;color:var(--stage-dim);line-height:1.7}
+.no-webgl::after{content:"العرض ثلاثي الأبعاد غير مدعوم في هذا المتصفح";position:absolute;inset:0;display:grid;place-items:center;color:var(--stage-dim)}
+
+.wear{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.wear svg{width:100%;height:auto}
+.wear ul{margin:18px 0 0;padding:0 18px 0 0;color:var(--ink-2);display:grid;gap:8px}
+
+table.spec{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.spec th,.spec td{padding:14px 18px;text-align:right;border-bottom:1px solid var(--line);font-size:15.5px;vertical-align:top}
+.spec th{background:var(--paper-2);font-weight:600;color:var(--ink-2);font-size:14px}
+.spec td:first-child{font-weight:600;white-space:nowrap}
+.spec tr:last-child td{border-bottom:0}
+.principles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.principles svg{width:40px;height:40px;margin-bottom:12px}
+.principles p{color:var(--ink-2);font-size:15.5px;margin-top:6px}
+@media (max-width:980px){.viewer{grid-template-columns:1fr}.side{border-right:0;border-top:1px solid var(--stage-line)}.viewer .gl{min-height:420px}.wear{grid-template-columns:1fr}.principles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.principles{grid-template-columns:1fr}.spec td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main>
+<section class="page-hero">
+  <div class="wrap enter">
+    <p class="crumbs"><a href="index.html">الرئيسية</a> / السوار</p>
+    <h1 style="font-size:clamp(34px,4.4vw,58px);max-width:20ch">سوار خفيف يعمل دون شاشة، وكل ذكائه في داخله</h1>
+    <p class="lead">فكّك السوار، واختر أي مكوّن لتعرف دوره وحالة تنفيذه. اسحب للتدوير، واستخدم عجلة الفأرة للتقريب.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="stage viewer">
+    <div class="gl" id="gl"><span class="hint">اسحب للتدوير</span></div>
+    <aside class="side">
+      <div class="field"><label for="ex">تفكيك المكونات <output id="exOut">0%</output></label><input type="range" id="ex" min="0" max="100" value="0"></div>
+      <div class="plist" id="plist" role="group" aria-label="المكونات"></div>
+      <div class="detail" id="detail" aria-live="polite"><h4>اختر مكوّنًا</h4><p>ستظهر هنا وظيفته وحالة تنفيذه في النموذج الأولي.</p></div>
+    </aside>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap wear">
+    <div>
+      <h2>أين يُلبس، ولماذا هناك</h2>
+      <p class="lead" style="margin-top:14px">يُلبس السوار على الساعد قرب الرسغ، حيث تمر العضلات التي تحرّك الأصابع والرسغ. الوحدة الرئيسية على ظهر الساعد، وأقطاب sEMG على السطح الداخلي ملامسة للجلد.</p>
+      <ul>
+        <li>حساس الحركة داخل الوحدة يقرأ اتجاه الساعد وتسارعه وإيقاع الرعشة.</li>
+        <li>الأقطاب تلتقط بداية الانقباض العضلي قبل أن تكتمل الحركة.</li>
+        <li>محرك الاهتزاز ملامس لظهر الساعد، فيُحَس بوضوح دون صوت.</li>
+      </ul>
+    </div>
+    <svg viewBox="0 0 520 420" role="img" aria-label="مقطع عرضي للساعد مع موضع السوار" style="direction:ltr">
+      <text x="260" y="30" text-anchor="middle" font-family="Readex" font-size="17" font-weight="600" fill="#1B1340">مقطع عرضي للساعد مع السوار</text>
+      <ellipse cx="260" cy="225" rx="170" ry="150" fill="none" stroke="#8B6CF0" stroke-width="16" opacity=".85"/>
+      <ellipse cx="260" cy="225" rx="156" ry="136" fill="#F6E7E1" stroke="#E2C9BF"/>
+      <path d="M110 225 C 140 120 380 120 410 225" fill="#EFD3C9" stroke="#E2C9BF"/>
+      <path d="M110 225 C 140 330 380 330 410 225" fill="#EAC8BC" stroke="#E2C9BF"/>
+      <ellipse cx="205" cy="232" rx="30" ry="24" fill="#FFFDF7" stroke="#D9CFC0" stroke-width="2"/>
+      <ellipse cx="315" cy="232" rx="24" ry="20" fill="#FFFDF7" stroke="#D9CFC0" stroke-width="2"/>
+      <text x="205" y="237" text-anchor="middle" font-family="Plex" font-size="12" fill="#7C7699">عظم</text>
+      <text x="315" y="237" text-anchor="middle" font-family="Plex" font-size="12" fill="#7C7699">عظم</text>
+      <text x="260" y="168" text-anchor="middle" font-family="Plex" font-size="13.5" fill="#514A70">العضلات الباسطة</text>
+      <text x="260" y="300" text-anchor="middle" font-family="Plex" font-size="13.5" fill="#514A70">العضلات المثنية</text>
+      <rect x="205" y="54" width="110" height="34" rx="10" fill="#17122e" stroke="#5A34C8" stroke-width="2"/>
+      <rect x="232" y="68" width="56" height="4" rx="2" fill="#8B6CF0"/>
+      <g fill="#cfcae2" stroke="#7C7699"><rect x="244" y="368" width="32" height="10" rx="4"/><rect x="150" y="345" width="32" height="10" rx="4" transform="rotate(28 166 350)"/><rect x="338" y="345" width="32" height="10" rx="4" transform="rotate(-28 354 350)"/></g>
+      <g font-family="Plex" font-size="13" fill="#1B1340">
+        <line x1="320" y1="70" x2="420" y2="70" stroke="#5A34C8"/><text x="426" y="74">الوحدة الرئيسية</text>
+        <line x1="368" y1="352" x2="440" y2="380" stroke="#7C7699"/><text x="444" y="386">أقطاب sEMG</text>
+        <line x1="98" y1="160" x2="40" y2="130" stroke="#8B6CF0"/><text x="10" y="122">السوار</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="sec sec-alt">
+  <div class="wrap">
+    <div class="sec-head"><h2>المكونات وحالة التنفيذ</h2><p class="lead">مكونات مقترحة للتطوير، وليست جميعها منفذة في النموذج الحالي. يُحدَّث عمود الحالة أولًا بأول.</p></div>
+    <table class="spec">
+      <thead><tr><th>المكوّن</th><th>الدور</th><th>الحالة</th></tr></thead>
+      <tbody id="specBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><h2>مبادئ التصميم</h2></div>
+    <div class="principles">
+      <div><svg viewBox="0 0 40 40" fill="none" stroke="#5A34C8" stroke-width="2.2"><path d="M8 26c4-10 20-10 24 0"/><circle cx="20" cy="14" r="5"/></svg><h3>مريح طوال اليوم</h3><p>غلاف خفيف بحواف ناعمة وسوار من السيليكون الطبي.</p></div>
+      <div><svg viewBox="0 0 40 40" fill="none" stroke="#5A34C8" stroke-width="2.2"><rect x="8" y="8" width="24" height="24" rx="6"/><path d="M14 20h12"/></svg><h3>دون شاشة</h3><p>الاهتزاز يكفي لمعرفة النتيجة، فلا حاجة إلى دقة في النظر أو اللمس.</p></div>
+      <div><svg viewBox="0 0 40 40" fill="none" stroke="#5A34C8" stroke-width="2.2"><rect x="10" y="17" width="20" height="15" rx="3"/><path d="M14 17v-4a6 6 0 0 1 12 0v4"/></svg><h3>خاص بطبيعته</h3><p>المعالجة داخل الشريحة، والإشارات الحيوية لا تغادر السوار.</p></div>
+      <div><svg viewBox="0 0 40 40" fill="none" stroke="#5A34C8" stroke-width="2.2"><rect x="6" y="13" width="26" height="14" rx="3"/><path d="M32 18v4"/><rect x="9" y="16" width="12" height="8" rx="1.5" fill="#E7E0FB"/></svg><h3>طاقة محسوبة</h3><p>نموذج خفيف، وتشغيل حساس العضلات عند الحاجة فقط.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<script type="module">
+import { mountBracelet } from './assets/js/bracelet3d.js';
+import { reduceMotion } from './assets/js/common.js';
+const $ = id => document.getElementById(id);
+const b = mountBracelet($('gl'), { controls: true, zoom: true, sway: false, tilt: -1.05, baseYaw: 0.5, distance: 6.2, targetY: 0.45, camY: 0.9 });
+
+const P = [
+  ['shell', 'الغلاف العلوي ومؤشر الضوء', 'يحمي المكونات، وفيه شريط ضوئي يغيّر لونه حسب القرار: أخضر للتنفيذ، وأصفر لطلب التأكيد، وأحمر للرفض.', 'مقترح', '#8B6CF0'],
+  ['mcu', 'المتحكم ESP32-S3', 'يشغّل نموذج التصنيف وآلية القرار داخل السوار، ويتصل بالتطبيق عبر Bluetooth.', 'مقترح', '#B9A6FF'],
+  ['imu', 'حساس الحركة IMU', 'يقرأ التسارع والدوران في الساعد، ومنه تُستخرج قوة الحركة الإرادية وإيقاع الرعشة.', 'مقترح', '#6fb7ff'],
+  ['electrodes', 'أقطاب sEMG', 'تلامس الجلد على السطح الداخلي، وتلتقط النشاط الكهربائي للعضلات عند الحاجة.', 'مقترح', '#cfcae2'],
+  ['motor', 'محرك الاهتزاز', 'يرسل أنماط الاهتزاز التي تُخبر المستخدم بنتيجة كل أمر.', 'مقترح', '#F2B124'],
+  ['battery', 'البطارية', 'بطارية ليثيوم قابلة للشحن، مصممة لتشغيل السوار طوال اليوم.', 'مقترح', '#a9a6b8'],
+  ['ble', 'وحدة الطاقة والشحن', 'تنظّم الشحن وتوزيع الطاقة على المكونات.', 'مقترح', '#7C7699'],
+  ['base', 'القاعدة السفلية', 'تثبّت المكونات على السوار، وتُطبع بالطباعة ثلاثية الأبعاد في النموذج الأولي.', 'مقترح', '#4a3d93'],
+];
+$('plist').innerHTML = P.map(([k, n, , s, c]) => `<button data-k="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<small>${s}</small></button>`).join('');
+document.querySelectorAll('#plist button').forEach(btn => btn.addEventListener('click', () => {
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  document.querySelectorAll('#plist button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  btn.setAttribute('aria-pressed', on);
+  const p = P.find(x => x[0] === btn.dataset.k);
+  b.highlight(on ? p[0] : null);
+  $('detail').innerHTML = on ? `<h4>${p[1]}</h4><p>${p[2]}</p>` : '<h4>اختر مكوّنًا</h4><p>ستظهر هنا وظيفته وحالة تنفيذه في النموذج الأولي.</p>';
+  if (on && +$('ex').value < 40) { $('ex').value = 70; setEx(); }
+}));
+function setEx() { const v = +$('ex').value; $('exOut').textContent = v + '%'; b.setExplode(v / 100); }
+$('ex').addEventListener('input', setEx);
+// one orchestrated moment: the device opens up shortly after load
+setTimeout(() => { if (+$('ex').value === 0) { $('ex').value = 65; setEx(); } }, reduceMotion ? 0 : 1200);
+
+const SPEC = [
+  ['متحكم ESP32-S3', 'تشغيل نموذج التصنيف وآلية القرار والاتصال بالتطبيق', 'plan', 'مقترح'],
+  ['حساس حركة IMU', 'قراءة حركة الساعد والرعشة', 'plan', 'مقترح'],
+  ['حساس sEMG', 'قراءة انقباض العضلات عند الحاجة', 'plan', 'مقترح'],
+  ['محرك اهتزاز', 'التغذية الراجعة اللمسية', 'plan', 'مقترح'],
+  ['خوارزمية معالجة الإشارات والتصنيف', 'التمييز بين الحركة المقصودة وغير المقصودة', 'plan', 'مقترح'],
+  ['آلية القرار والتوقف الآمن', 'التنفيذ أو طلب التأكيد أو الرفض حسب درجة الثقة', 'wait', 'محاكاة برمجية أولية'],
+  ['برنامج السوار', 'قراءة الحساسات والاهتزاز وبث البيانات', 'wait', 'هيكل أولي في المستودع'],
+  ['تطبيق الجوال', 'الأوامر والمعايرة والمتابعة والإعدادات', 'plan', 'مقترح'],
+  ['بطارية ووحدة طاقة', 'تشغيل السوار طوال اليوم', 'plan', 'مقترح'],
+  ['غلاف مطبوع ثلاثي الأبعاد', 'تصميم مريح قابل للارتداء', 'plan', 'مقترح'],
+];
+$('specBody').innerHTML = SPEC.map(([a, b2, k, s]) => `<tr><td>${a}</td><td>${b2}</td><td><span class="chip ${k}">${s}</span></td></tr>`).join('');
+</script>
+</body>
+</html>

@@ -1,38 +1,37 @@
 # مَجاز | MIJAZ
-**منظومة التفاعل الذكي المتكيّف — التقنية تتكيّف معك، لا العكس**
 
-🌐 **الموقع:** https://sattam-al.github.io/MIJAZ/  
-🎬 **الفيديو التوضيحي:** [assets/mijaz-video.mp4](assets/mijaz-video.mp4)  
-📄 **ملف المشروع:** [docs/MIJAZ-Project-File.pdf](docs/MIJAZ-Project-File.pdf)
+**سوار ذكي يميّز الحركة المقصودة من غير المقصودة**، لتمكين من يواجهون صعوبات في التحكم الحركي أو الرعشة من التفاعل مع أجهزتهم باستقلالية وأمان.
 
-## نبذة
-مَجاز سوار ذكي يستقبل الأوامر بالصوت أو الحركة أو إشارات العضلات (EMG)، ويرد بالاهتزاز، ومحرك ذكاء اصطناعي داخله يتعلم أي وسيلة تنجح مع كل شخص ويقترحها عليه. المشروع موجّه للجميع، والأولوية لذوي الإعاقة الحركية وكبار السن.
+الموقع: **https://sattam-al.github.io/MIJAZ/**
 
-## جوهر الابتكار: محرك التفاعل المتكيّف
-- **درجة ثقة** لكل أمر، و**توقف آمن** للأوامر الحساسة منخفضة الثقة.
-- **مؤشر ملاءمة الوسيلة** = (وزن ١ × نسبة النجاح) + (وزن ٢ × سرعة التنفيذ) − (وزن ٣ × المحاولات الزائدة).
-- **اختيار الوسيلة** بخوارزمية Contextual Bandit تراعي الضجيج والرعشة.
-- **ملف تفاعل شخصي** يتحدّث بعد كل محاولة.
+## صفحات الموقع
+
+| الصفحة | المحتوى |
+| --- | --- |
+| [الرئيسية](https://sattam-al.github.io/MIJAZ/) | سوار ثلاثي الأبعاد وإشارة حية تعرض قرار السوار |
+| [المحاكي](https://sattam-al.github.io/MIJAZ/simulator.html) | جرّب الحركات، واضبط الرعشة، وشاهد القرار والاهتزاز والمعايرة الشخصية |
+| [كيف يعمل](https://sattam-al.github.io/MIJAZ/how.html) | مراحل القرار، ولغة الاهتزاز، وقواعد الأمان |
+| [السوار](https://sattam-al.github.io/MIJAZ/device.html) | المكونات في عرض ثلاثي الأبعاد قابل للتفكيك |
+| [التطبيق](https://sattam-al.github.io/MIJAZ/app.html) | شاشات التطبيق المرافق |
+| [الخطة والفريق](https://sattam-al.github.io/MIJAZ/plan.html) | الجدول الزمني، والتقييم، والضوابط، والفريق |
 
 ## محتويات المستودع
-| المسار | المحتوى |
-| --- | --- |
-| `index.html` | صفحة المشروع (GitHub Pages) |
-| `assets/` | الفيديو التوضيحي والصور |
-| `docs/` | ملف المشروع الكامل |
-| `prototype/engine/` | محاكاة محرك التفاعل المتكيّف (Python) |
-| `prototype/firmware/` | هيكل برنامج السوار (ESP32-S3) |
 
-## تشغيل محاكاة المحرك
-```bash
-cd prototype/engine
-python demo.py
-```
+- `index.html` وبقية الصفحات: موقع ثابت يعمل على GitHub Pages دون أي خادم.
+- `assets/js/signal.js`: محاكاة إشارات الحركة والعضلات، ونموذج تمييز مبسّط قائم على الخصائص.
+- `assets/js/bracelet3d.js`: نموذج السوار ثلاثي الأبعاد (three.js).
+- `docs/MIJAZ-Health-Project-File.pdf`: ملف المشروع لمسار الابتكار الصحي.
+- `prototype/`: محاكاة برمجية أولية لآلية القرار، وهيكل برنامج السوار (ESP32-S3).
+- `archive/v1/`: مواد النسخة الأولى من الفكرة.
+
+## تنبيه
+
+مَجاز نظام مساعد لتحسين التفاعل مع الأجهزة والمهام اليومية، وليس جهازًا لتشخيص الأمراض أو علاجها. الإشارات في المحاكي مولّدة رياضيًا لتوضيح منطق القرار، ولا تمثل نتائج اختبار فعلية.
 
 ## الفريق
-- **لمى:** تطوير الفكرة، ودراسة احتياج المستخدمين، ونموذج العمل، والعرض.
-- **سطام الشمري:** العتاد والحساسات، ومحرك التفاعل المتكيّف، وتطبيق الجوال.
-- **أريام التمياط:** نماذج الذكاء الاصطناعي للتعرف، وطباعة الغلاف ثلاثي الأبعاد.
+
+لمى، سطام الشمري، أريام التمياط. معرض الابتكار الصحي السابع، 2026.
 
 ---
-**English:** MIJAZ is a multimodal smart wristband (voice, gesture, EMG, haptics) with an Adaptive Interaction Engine that learns which modality works best for each user, stops safely on low-confidence sensitive commands, and suggests a better modality after repeated failures. Built for the Al-Ahsa International Innovation & Invention Competition.
+
+**MIJAZ** is an assistive wearable that distinguishes intended from unintended movement (e.g. tremor) using on-device AI, so people with motor-control difficulties can interact with their devices safely. The site includes an interactive simulator; all signals there are synthetic and illustrative.

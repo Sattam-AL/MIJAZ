@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كيف يعمل | مَجاز MIJAZ</title>
+<meta name="description" content="مراحل قرار سوار مَجاز: الالتقاط، وفصل الرعشة، واستخراج الخصائص، والتصنيف، ثم التنفيذ أو طلب التأكيد أو الرفض.">
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+.flow{padding:28px 24px 18px}
+.flow svg{width:100%;height:auto;position:relative;z-index:1}
+.flow .cap{position:relative;z-index:1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--stage-dim);font-size:13.5px;margin-top:6px}
+.stepper{display:grid;gap:0}
+.stp{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center;padding:36px 0;border-top:1px solid var(--line)}
+.stp .num{font-family:var(--head);font-weight:700;font-size:40px;color:var(--violet-2);line-height:1}
+.stp h3{font-size:24px;margin-bottom:10px}
+.stp p{color:var(--ink-2)}
+.stp ul{margin:12px 0 0;padding:0 18px 0 0;color:var(--ink-2)}
+.stp .viz{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:16px}
+.stp .viz canvas{width:100%;height:150px}
+.stp .viz .lg{display:flex;gap:16px;font-size:13px;color:var(--ink-2);margin-top:8px;flex-wrap:wrap}
+.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px;vertical-align:middle}
+.fbars{display:grid;gap:12px}
+.fbar{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px;align-items:center;font-size:14px}
+.fbar .b{height:10px;border-radius:6px;background:var(--paper-2);overflow:hidden}
+.fbar .b i{display:block;height:100%;border-radius:6px}
+.fhead{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px;font-size:13px;color:var(--ink-3)}
+.gauge{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gauge div{border-radius:12px;padding:14px;text-align:center;font-size:14px}
+.gauge b{display:block;font-family:var(--head);font-size:22px;margin-bottom:2px}
+
+.haptic-list{display:grid;gap:14px}
+.hrow{display:grid;grid-template-columns:200px minmax(0,1fr) 200px auto;gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 22px}
+.hrow h4{font-size:18px}
+.hrow .wave{height:46px}
+.hrow .wave svg{width:100%;height:100%}
+.hrow p{font-size:15px;color:var(--ink-2)}
+.hrow.playing{border-color:var(--violet-2)}
+.hrow .wave rect{transition:transform .1s}
+
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.rule{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.rule svg{width:44px;height:44px}
+.rule h4{margin-bottom:4px}
+.rule p{color:var(--ink-2);font-size:15.5px}
+
+.loop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.loop svg{width:100%;height:auto}
+
+@media (max-width:900px){
+  .stp{grid-template-columns:48px 1fr}.stp .viz{grid-column:1/-1}
+  .hrow{grid-template-columns:1fr auto}.hrow .wave{grid-column:1/-1;order:3}.hrow p{grid-column:1/-1}
+  .rules,.loop{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header id="nav"></header>
+<main>
+<section class="page-hero">
+  <div class="wrap enter">
+    <p class="crumbs"><a href="index.html">الرئيسية</a> / كيف يعمل</p>
+    <h1 style="font-size:clamp(34px,4.4vw,58px);max-width:18ch">من إشارة في الساعد إلى قرار آمن في أقل من ثانية</h1>
+    <p class="lead">يمر كل تغيّر في حركة اليد بأربع مراحل داخل السوار نفسه، ولا يصل إلى التنفيذ إلا ما تجاوز حد الثقة المضبوط للمستخدم.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="stage flow">
+    <svg id="flowSvg" viewBox="0 0 1100 380" role="img" aria-label="مسار الإشارة من الحساسات إلى القرار" style="direction:ltr">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a3d93"/></marker>
+      </defs>
+      <g fill="none" stroke="#3a2f78" stroke-width="2">
+        <path id="pMain" d="M1060 130 H140"/>
+        <path id="pA" d="M140 130 C 90 130 80 300 230 300 H300" />
+        <path id="pC" d="M140 130 C 100 130 100 300 520 300 H560"/>
+        <path id="pR" d="M140 130 C 110 130 120 300 790 300 H820"/>
+      </g>
+      <!-- stages, flowing right to left -->
+      <g font-family="Readex" text-anchor="middle">
+        <g transform="translate(960,130)"><rect x="-90" y="-52" width="180" height="104" rx="16" fill="#1D1545" stroke="#5a4bb0"/><text y="-8" font-size="19" fill="#ECE8FF" font-weight="600">الالتقاط</text><text y="20" font-size="13.5" fill="#A49DCC" font-family="Plex">IMU وsEMG بمعدل ثابت</text></g>
+        <g transform="translate(740,130)"><rect x="-90" y="-52" width="180" height="104" rx="16" fill="#1D1545" stroke="#5a4bb0"/><text y="-8" font-size="19" fill="#ECE8FF" font-weight="600">فصل الرعشة</text><text y="20" font-size="13.5" fill="#A49DCC" font-family="Plex">ترشيح وتتبّع الإيقاع</text></g>
+        <g transform="translate(520,130)"><rect x="-90" y="-52" width="180" height="104" rx="16" fill="#1D1545" stroke="#5a4bb0"/><text y="-8" font-size="19" fill="#ECE8FF" font-weight="600">الخصائص</text><text y="20" font-size="13.5" fill="#A49DCC" font-family="Plex">قوة، إيقاع، انقباض</text></g>
+        <g transform="translate(300,130)"><rect x="-90" y="-52" width="180" height="104" rx="16" fill="#2a1f66" stroke="#8B6CF0" stroke-width="2"/><text y="-8" font-size="19" fill="#ECE8FF" font-weight="600">التصنيف</text><text y="20" font-size="13.5" fill="#A49DCC" font-family="Plex">نموذج داخل السوار</text></g>
+        <g transform="translate(110,130)"><circle r="34" fill="#1D1545" stroke="#5a4bb0"/><text y="-2" font-size="14" fill="#ECE8FF" font-weight="600">الثقة</text><text y="16" font-size="11.5" fill="#A49DCC" font-family="Plex">وحدّان</text></g>
+        <g transform="translate(380,300)"><rect x="-80" y="-30" width="160" height="60" rx="14" fill="rgba(25,192,143,.14)" stroke="#19C08F" stroke-width="1.5"/><text y="-2" font-size="16" fill="#ECE8FF" font-weight="600">تنفيذ</text><text y="18" font-size="12" fill="#A49DCC" font-family="Plex">ثقة عالية</text></g>
+        <g transform="translate(640,300)"><rect x="-80" y="-30" width="160" height="60" rx="14" fill="rgba(242,177,36,.14)" stroke="#F2B124" stroke-width="1.5"/><text y="-2" font-size="16" fill="#ECE8FF" font-weight="600">طلب تأكيد</text><text y="18" font-size="12" fill="#A49DCC" font-family="Plex">ثقة متوسطة</text></g>
+        <g transform="translate(900,300)"><rect x="-80" y="-30" width="160" height="60" rx="14" fill="rgba(240,80,110,.14)" stroke="#F0506E" stroke-width="1.5"/><text y="-2" font-size="16" fill="#ECE8FF" font-weight="600">رفض</text><text y="18" font-size="12" fill="#A49DCC" font-family="Plex">ثقة منخفضة</text></g>
+      </g>
+      <g id="dots"></g>
+    </svg>
+    <div class="cap"><span>النقاط المتحركة تمثّل حركات تمر بالمراحل وتتوزع على النتائج الثلاث</span><span>كل المعالجة داخل السوار، دون إرسال الإشارات الحيوية</span></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><h2>المراحل بالتفصيل</h2><p class="lead">الرسوم التالية تُولَّد لحظيًا من المحاكي نفسه لتوضيح ما يحدث في كل مرحلة.</p></div>
+    <div class="stepper">
+      <div class="stp">
+        <div class="num">1</div>
+        <div><h3>الالتقاط</h3><p>يقرأ حساس الحركة (IMU) التسارع والدوران في الساعد باستمرار، ويُضاف حساس النشاط الكهربائي للعضلات (sEMG) عند الحاجة لالتقاط بداية الانقباض.</p></div>
+        <div class="viz"><canvas id="v1"></canvas><div class="lg"><span><i style="background:#5A34C8"></i>حركة الساعد</span><span><i style="background:#B07A00"></i>نشاط العضلات</span></div></div>
+      </div>
+      <div class="stp">
+        <div class="num">2</div>
+        <div><h3>فصل الرعشة</h3><p>تُقسَّم الإشارة إلى نوافذ زمنية قصيرة وتُرشَّح من الضوضاء، ثم يفصل مرشّح تكيّفي المكوّن الإيقاعي للرعشة عن المسار الإرادي البطيء.</p></div>
+        <div class="viz"><canvas id="v2"></canvas><div class="lg"><span><i style="background:#C9C3DE"></i>الإشارة الخام</span><span><i style="background:#5A34C8"></i>المسار الإرادي</span><span><i style="background:#C93D58"></i>مكوّن الرعشة</span></div></div>
+      </div>
+      <div class="stp">
+        <div class="num">3</div>
+        <div><h3>استخراج الخصائص</h3><p>يحسب النموذج خصائص تفرّق بين الحالتين: قوة المسار الإرادي، وانتظام الإيقاع وتردده، ومدة استمرار انقباض العضلة.</p></div>
+        <div class="viz">
+          <div class="fhead"><span></span><span>رعشة</span><span>حركة مقصودة</span></div>
+          <div class="fbars" id="fbars"></div>
+        </div>
+      </div>
+      <div class="stp">
+        <div class="num">4</div>
+        <div><h3>التصنيف والقرار</h3><p>يجمع نموذج تعلّم آلة خفيف الخصائص في درجة ثقة بأن الحركة مقصودة، ثم تُقارَن بحدّين يُضبطان لكل مستخدم أثناء المعايرة.</p></div>
+        <div class="viz"><div class="gauge" id="gauge"></div><p class="small" style="margin-top:10px">قيم توضيحية من المحاكي، وليست نتائج اختبار.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="haptics">
+  <div class="wrap">
+    <div class="sec-head"><h2>لغة الاهتزاز</h2><p class="lead">يعرف المستخدم نتيجة كل أمر من الاهتزاز وحده، دون النظر إلى شاشة. الأنماط مقترحة، وتُعدَّل بعد تجربتها مع المستخدمين.</p></div>
+    <div class="haptic-list" id="hlist"></div>
+    <p class="small" style="margin-top:14px">على الجوال، يهتز جهازك بالنمط نفسه عند الضغط على «جرّب النمط» إن كان المتصفح يدعم ذلك.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><h2>قواعد الأمان</h2><p class="lead">حين يكون الشك قائمًا، يختار السوار عدم التنفيذ.</p></div>
+    <div class="rules">
+      <div class="rule"><svg viewBox="0 0 44 44" fill="none" stroke="#5A34C8" stroke-width="2.2"><rect x="4" y="4" width="36" height="36" rx="10"/><path d="M14 22h16"/></svg><div><h4>لا تنفيذ دون ثقة كافية</h4><p>أي أمر تقل ثقته عن الحد المضبوط للمستخدم لا يُنفَّذ.</p></div></div>
+      <div class="rule"><svg viewBox="0 0 44 44" fill="none" stroke="#D99A0B" stroke-width="2.2"><path d="M22 5l17 30H5z"/><path d="M22 17v8M22 30v1"/></svg><div><h4>الأوامر الحساسة أعلى حدًّا</h4><p>فتح الباب أو أي إجراء مهم يحتاج ثقة أعلى وتأكيدًا صريحًا.</p></div></div>
+      <div class="rule"><svg viewBox="0 0 44 44" fill="none" stroke="#C93D58" stroke-width="2.2"><circle cx="22" cy="22" r="17"/><path d="M15 15l14 14M29 15L15 29"/></svg><div><h4>الإلغاء متاح دائمًا</h4><p>يستطيع المستخدم إلغاء أي أمر قبل تنفيذه بحركة إلغاء أو من التطبيق.</p></div></div>
+      <div class="rule"><svg viewBox="0 0 44 44" fill="none" stroke="#12916D" stroke-width="2.2"><rect x="9" y="19" width="26" height="19" rx="4"/><path d="M15 19v-5a7 7 0 0 1 14 0v5"/></svg><div><h4>البيانات الحيوية تبقى في السوار</h4><p>يعمل النموذج على الشريحة نفسها، فلا تغادر الإشارات الجهاز دون حاجة.</p></div></div>
+      <div class="rule"><svg viewBox="0 0 44 44" fill="none" stroke="#5A34C8" stroke-width="2.2"><path d="M8 32V12M8 32h28"/><path d="M12 26l7-7 6 5 9-11"/></svg><div><h4>كل خطأ يُسجَّل للتحسين</h4><p>الأوامر المرفوضة والملغاة تُسجَّل لتحسين المعايرة وقياس معدل الأخطاء.</p></div></div>
+      <div class="rule"><svg viewBox="0 0 44 44" fill="none" stroke="#5A34C8" stroke-width="2.2"><circle cx="22" cy="16" r="7"/><path d="M8 38c2-8 8-12 14-12s12 4 14 12"/></svg><div><h4>القرار الأخير للمستخدم</h4><p>السوار يقترح ويطلب التأكيد، ولا يغيّر إعدادات المستخدم من تلقاء نفسه.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt">
+  <div class="wrap loop">
+    <div>
+      <h2>المعايرة حلقة مستمرة، لا خطوة واحدة</h2>
+      <p class="lead" style="margin-top:14px">تبدأ بجلسة قصيرة يسجّل فيها السوار وضع الراحة والحركات المقصودة، ثم يتحسن النموذج مع الاستخدام بموافقة المستخدم. ومتى تغيّرت الحالة، تُعاد المعايرة من التطبيق.</p>
+      <a class="btn btn-primary" style="margin-top:24px" href="simulator.html#calibrate">جرّب المعايرة في المحاكي</a>
+    </div>
+    <svg viewBox="0 0 440 400" role="img" aria-label="حلقة المعايرة" style="direction:ltr">
+      <defs><marker id="la" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8B6CF0"/></marker></defs>
+      <circle cx="220" cy="200" r="130" fill="none" stroke="#D9D3EA" stroke-width="2"/>
+      <g fill="none" stroke="#8B6CF0" stroke-width="2.5" marker-end="url(#la)">
+        <path d="M262 77 A130 130 0 0 1 342 158"/><path d="M342 242 A130 130 0 0 1 262 323"/><path d="M178 323 A130 130 0 0 1 98 242"/><path d="M98 158 A130 130 0 0 1 178 77"/>
+      </g>
+      <g font-family="Readex" text-anchor="middle" font-weight="600" font-size="16" fill="#1B1340">
+        <g transform="translate(220,70)"><rect x="-70" y="-26" width="140" height="52" rx="14" fill="#fff" stroke="#5A34C8" stroke-width="2"/><text y="6">جلسة معايرة</text></g>
+        <g transform="translate(350,200)"><rect x="-70" y="-26" width="140" height="52" rx="14" fill="#fff" stroke="#D9D3EA"/><text y="6">استخدام يومي</text></g>
+        <g transform="translate(220,330)"><rect x="-70" y="-26" width="140" height="52" rx="14" fill="#fff" stroke="#D9D3EA"/><text y="6">سجل الأخطاء</text></g>
+        <g transform="translate(90,200)"><rect x="-70" y="-26" width="140" height="52" rx="14" fill="#fff" stroke="#D9D3EA"/><text y="6">إعادة ضبط الحدود</text></g>
+      </g>
+      <text x="220" y="196" text-anchor="middle" font-family="Plex" font-size="14" fill="#514A70">نموذج</text>
+      <text x="220" y="216" text-anchor="middle" font-family="Plex" font-size="14" fill="#514A70">شخصي</text>
+    </svg>
+  </div>
+</section>
+
+<section class="sec-tight">
+  <div class="wrap"><div class="note-band"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg><p>الرعشة تميل إلى إيقاع منتظم، لكن خصائصها تختلف بين الأشخاص والحالات. لذلك نعتمد على المعايرة الفردية، ولا نضع نسب دقة قبل إجراء الاختبارات الفعلية.</p></div></div>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<script type="module">
+import { vibrate, reduceMotion, PATTERNS } from './assets/js/common.js';
+import { MotionSim, features, classify, decide, FS } from './assets/js/signal.js';
+
+// ---------- flowing dots ----------
+const svg = document.getElementById('flowSvg'), dots = document.getElementById('dots');
+const pMain = document.getElementById('pMain'), outs = { a: document.getElementById('pA'), c: document.getElementById('pC'), r: document.getElementById('pR') };
+const COL = { a: '#19C08F', c: '#F2B124', r: '#F0506E' };
+const parts = [];
+function spawn() {
+  const u = Math.random(), k = u < 0.5 ? 'a' : u < 0.72 ? 'c' : 'r';
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); el.setAttribute('r', 5.5); el.setAttribute('fill', '#B9A6FF');
+  dots.appendChild(el); parts.push({ el, k, t: 0 });
+}
+const L1 = pMain.getTotalLength();
+function frame(dt) {
+  parts.forEach(p => {
+    p.t += dt;
+    const main = 2.6, out = 1.4;
+    if (p.t < main) { const pt = pMain.getPointAtLength(L1 * p.t / main); p.el.setAttribute('cx', pt.x); p.el.setAttribute('cy', pt.y); }
+    else { const path = outs[p.k], L = path.getTotalLength(), q = Math.min(1, (p.t - main) / out); const pt = path.getPointAtLength(L * q); p.el.setAttribute('cx', pt.x); p.el.setAttribute('cy', pt.y); p.el.setAttribute('fill', COL[p.k]); if (q >= 1) p.done = true; }
+  });
+  for (let i = parts.length - 1; i >= 0; i--) if (parts[i].done) { parts[i].el.remove(); parts.splice(i, 1); }
+}
+if (!reduceMotion) {
+  let last = performance.now(), acc = 0;
+  const run = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; acc += dt; if (acc > 0.55) { acc = 0; spawn(); } frame(dt); requestAnimationFrame(run); };
+  requestAnimationFrame(run);
+}
+
+// ---------- stage visualisations ----------
+function make(type, amp = 0.45) { const s = new MotionSim({ tremorAmp: amp, tremorFreq: 6, restTremor: true }); s.rand = (() => { let x = 11; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); })(); s.advance(0.5); s.trigger(type); while (s.busy()) s.step(); s.advance(0.4); return s; }
+function canvasCtx(id) { const c = document.getElementById(id), r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); c.width = r.width * d; c.height = r.height * d; const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, w: r.width, h: r.height }; }
+function line(g, arr, w, mid, scale, color, lw) { g.strokeStyle = color; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i < arr.length; i++) { const x = w - i * w / (arr.length - 1), y = mid - arr[i] * scale; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+function smooth(a, k) { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) { let s = 0, n = 0; for (let j = -k; j <= k; j++) { const v = a[i + j]; if (v !== undefined) { s += v; n++; } } o[i] = s / n; } return o; }
+
+function drawViz() {
+  const s = make('intentTremor', 0.5), win = s.window(Math.round(2.4 * FS));
+  { const { g, w, h } = canvasCtx('v1'); g.clearRect(0, 0, w, h); line(g, win.imu, w, h * 0.42, h * 0.32, '#5A34C8', 2); line(g, win.emg, w, h * 0.95, h * 0.45, '#B07A00', 1.6); }
+  { const { g, w, h } = canvasCtx('v2'); g.clearRect(0, 0, w, h); const slow = smooth(win.imu, 11), fast = win.imu.map((v, i) => v - slow[i]);
+    line(g, win.imu, w, h * 0.45, h * 0.34, '#C9C3DE', 1.6); line(g, slow, w, h * 0.45, h * 0.34, '#5A34C8', 2.6); line(g, fast, w, h * 0.88, h * 0.34, '#C93D58', 1.6); }
+  const fT = features(make('tremor', 0.5).window(Math.round(1.8 * FS))), fI = features(make('intent', 0.5).window(Math.round(1.8 * FS)));
+  const rows = [['قوة المسار الإرادي', 'gesture', '#5A34C8'], ['انتظام الإيقاع', 'rhythm', '#C93D58'], ['استمرار الانقباض', 'sustain', '#12916D'], ['إيقاع العضلات', 'emgRhythm', '#D99A0B']];
+  document.getElementById('fbars').innerHTML = rows.map(([n, k, c]) => `<div class="fbar"><span>${n}</span><div class="b"><i style="width:${Math.round(fT[k] * 100)}%;background:${c}"></i></div><div class="b"><i style="width:${Math.round(fI[k] * 100)}%;background:${c}"></i></div></div>`).join('');
+  const cases = [['رعشة', 'tremor'], ['غير واضحة', 'ambiguous'], ['مقصودة', 'intent']];
+  const K = { accept: ['#DDF3EB', '#12916D'], confirm: ['#FBEFD2', '#9a6c00'], reject: ['#F8E0E5', '#C93D58'] };
+  document.getElementById('gauge').innerHTML = cases.map(([n, t]) => { const c = classify(features(make(t, 0.35).window(Math.round(1.8 * FS)))), d = decide(c); const [bg, fg] = K[d.kind]; return `<div style="background:${bg};color:${fg}"><b>${Math.round(c * 100)}%</b>${n}<br><small>${d.label}</small></div>`; }).join('');
+}
+drawViz(); addEventListener('resize', () => { clearTimeout(drawViz.t); drawViz.t = setTimeout(drawViz, 200); });
+
+// ---------- haptic rows ----------
+const H = [
+  ['accept', 'تم التنفيذ', 'نبضة قصيرة واحدة', '#12916D'],
+  ['confirm', 'يحتاج تأكيدًا', 'نبضة طويلة: أعد الحركة أو اثبت عليها', '#D99A0B'],
+  ['reject', 'لم يُنفَّذ', 'نبضتان قصيرتان: تجاهل السوار الحركة', '#C93D58'],
+  ['cancel', 'أُلغي الأمر', 'ثلاث نبضات قصيرة: أُلغي بطلبك', '#7C7699'],
+];
+function waveSvg(kind, color) {
+  const seq = PATTERNS[kind], total = 900; let x = 0, out = '';
+  seq.forEach((d, i) => { const w = d / total * 300; if (i % 2 === 0) out += `<rect x="${300 - x - w}" y="8" width="${Math.max(w, 6)}" height="30" rx="6" fill="${color}"/>`; x += w; });
+  return `<svg viewBox="0 0 300 46" preserveAspectRatio="none" style="direction:ltr"><line x1="0" y1="23" x2="300" y2="23" stroke="#D9D3EA" stroke-dasharray="3 5"/>${out}</svg>`;
+}
+document.getElementById('hlist').innerHTML = H.map(([k, t, d, c]) => `<div class="hrow" data-k="${k}"><h4>${t}</h4><div class="wave">${waveSvg(k, c)}</div><p>${d}</p><button class="btn btn-ghost btn-sm">جرّب النمط</button></div>`).join('');
+document.querySelectorAll('.hrow button').forEach(btn => btn.addEventListener('click', () => {
+  const row = btn.closest('.hrow'), k = row.dataset.k; vibrate(k);
+  row.classList.add('playing'); const rects = row.querySelectorAll('rect');
+  let t = 0; PATTERNS[k].forEach((d, i) => { if (i % 2 === 0) { const r = rects[i / 2]; setTimeout(() => r.animate([{ opacity: 1 }, { opacity: .35 }, { opacity: 1 }], { duration: Math.max(d, 120) }), t); } t += d; });
+  setTimeout(() => row.classList.remove('playing'), t + 300);
+}));
+</script>
+</body>
+</html>
