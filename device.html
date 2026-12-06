@@ -6,7 +6,7 @@
 <title>السوار | مَجاز MIJAZ</title>
 <meta name="description" content="مكونات سوار مَجاز في عرض ثلاثي الأبعاد قابل للتفكيك: المتحكم، وحساس الحركة، وأقطاب العضلات، ومحرك الاهتزاز، والبطارية.">
 <link rel="icon" href="assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css?v=5">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <style>
 .viewer{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.8fr);min-height:560px}
@@ -126,8 +126,8 @@ table.spec{width:100%;border-collapse:collapse;background:var(--card);border:1px
 <footer id="foot"></footer>
 
 <script type="module">
-import { mountBracelet } from './assets/js/bracelet3d.js';
-import { reduceMotion } from './assets/js/common.js';
+import { mountBracelet } from './assets/js/bracelet3d.js?v=5';
+import { reduceMotion } from './assets/js/common.js?v=5';
 const $ = id => document.getElementById(id);
 const b = mountBracelet($('gl'), { controls: true, zoom: true, sway: false, tilt: -1.05, baseYaw: 0.5, distance: 6.2, targetY: 0.45, camY: 0.9 });
 

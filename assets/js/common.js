@@ -95,27 +95,6 @@ export function whenVisible(el, onShow, onHide) {
   return io;
 }
 
-// ---------- Arabic narration (Web Speech API, uses the device's own voices) ----------
-let voices = [];
-function loadVoices() { try { voices = speechSynthesis.getVoices(); } catch (e) { voices = []; } }
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-export function arabicVoice() {
-  const ar = voices.filter(v => /^ar/i.test(v.lang));
-  return ar.find(v => /SA/i.test(v.lang)) || ar.find(v => /(Google|Microsoft|Maged|Majed|Hoda|Naayf|Hamed|Zariyah|Laila|Tarik)/i.test(v.name)) || ar[0] || null;
-}
-export const canSpeak = () => 'speechSynthesis' in window;
-export function speak(text, onend) {
-  if (!canSpeak()) { onend?.(); return false; }
-  const u = new SpeechSynthesisUtterance(text);
-  const v = arabicVoice(); if (v) u.voice = v;
-  u.lang = v ? v.lang : 'ar-SA'; u.rate = 0.98; u.pitch = 1;
-  u.onend = () => onend?.(); u.onerror = () => onend?.();
-  speechSynthesis.speak(u);
-  return true;
-}
-export function stopSpeaking() { try { speechSynthesis.cancel(); } catch (e) {} }
-export const speaking = () => canSpeak() && (speechSynthesis.speaking || speechSynthesis.pending);
-
 // ---------- environment sounds for the simulated room ----------
 export function sfx(kind) {
   if (!soundOn) return;

@@ -6,7 +6,7 @@
 <title>المحاكي | مَجاز MIJAZ</title>
 <meta name="description" content="محاكي تفاعلي لسوار مَجاز: جرّب الحركة المقصودة والرعشة والحركة غير الواضحة، وشاهد قرار السوار والاهتزاز وتنفيذ الأمر لحظيًا.">
 <link rel="icon" href="assets/img/favicon.svg">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css?v=5">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <style>
 .page-hero{padding:48px 0 28px}
@@ -343,9 +343,9 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
 <footer id="foot"></footer>
 
 <script type="module">
-import { vibrate, setHaptics, setSound, reduceMotion, sfx, queueClip, clearClips, clipBusy, preloadClips } from './assets/js/common.js';
-import { MotionSim, TraceView, features, classify, decide, FS, EPISODES } from './assets/js/signal.js';
-import { mountBracelet } from './assets/js/bracelet3d.js';
+import { vibrate, setHaptics, setSound, reduceMotion, sfx, queueClip, clearClips, clipBusy, preloadClips } from './assets/js/common.js?v=5';
+import { MotionSim, TraceView, features, classify, decide, FS, EPISODES } from './assets/js/signal.js?v=5';
+import { mountBracelet } from './assets/js/bracelet3d.js?v=5';
 
 const $ = id => document.getElementById(id);
 const sim = new MotionSim({ tremorAmp: 0.35, tremorFreq: 5.5 });
