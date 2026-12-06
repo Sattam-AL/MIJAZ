@@ -140,3 +140,24 @@ export function sfx(kind) {
     else if (kind === 'lock') { click(t0, 1200, 0.05); click(t0 + 0.07, 900, 0.05, 0.7); }
   } catch (e) { /* audio unavailable */ }
 }
+
+// ---------- recorded English narration (same voice on every device) ----------
+const clipCache = {}; let curClip = null;
+export function preloadClips(names) { names.forEach(n => { if (!clipCache[n]) { const a = new Audio(`assets/audio/${n}.mp3`); a.preload = 'auto'; clipCache[n] = a; } }); }
+export function playClip(name, onend) {
+  stopClip();
+  const a = clipCache[name] || (clipCache[name] = new Audio(`assets/audio/${name}.mp3`));
+  a.currentTime = 0; curClip = a;
+  a.onended = () => { if (curClip === a) curClip = null; onend?.(); };
+  a.play().catch(() => { curClip = null; onend?.(); });
+}
+export function stopClip() { if (curClip) { curClip.pause(); curClip.onended = null; curClip = null; } }
+export const clipPlaying = () => !!curClip && !curClip.paused && !curClip.ended;
+const clipQueue = [];
+export function queueClip(name) {
+  if (clipPlaying()) { clipQueue.push(name); return; }
+  const next = () => { const n = clipQueue.shift(); if (n) playClip(n, next); };
+  playClip(name, next);
+}
+export function clearClips() { clipQueue.length = 0; stopClip(); }
+export const clipBusy = () => clipPlaying() || clipQueue.length > 0;

@@ -211,8 +211,7 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
           <label class="toggle">حركات لا إرادية تلقائية <input type="checkbox" id="autoT"></label>
           <label class="toggle">اهتزاز الجوال <input type="checkbox" id="hapt" checked></label>
           <label class="toggle">صوت الاهتزاز والغرفة <input type="checkbox" id="snd" checked></label>
-          <label class="toggle">التعليق الصوتي بالعربية <input type="checkbox" id="narr" checked></label>
-          <p class="calib-status" id="voiceNote" hidden></p>
+          <label class="toggle">التعليق الصوتي (إنجليزي) <input type="checkbox" id="narr" checked></label>
         </div>
         <div style="display:grid;gap:10px" id="calibrate">
           <h3 style="margin:0">المعايرة الشخصية</h3>
@@ -344,7 +343,7 @@ input[type=range]{width:100%;accent-color:#8B6CF0}
 <footer id="foot"></footer>
 
 <script type="module">
-import { vibrate, setHaptics, setSound, reduceMotion, speak, stopSpeaking, speaking, sfx, arabicVoice, canSpeak } from './assets/js/common.js';
+import { vibrate, setHaptics, setSound, reduceMotion, sfx, queueClip, clearClips, clipBusy, preloadClips } from './assets/js/common.js';
 import { MotionSim, TraceView, features, classify, decide, FS, EPISODES } from './assets/js/signal.js';
 import { mountBracelet } from './assets/js/bracelet3d.js';
 
@@ -370,11 +369,12 @@ $('autoT').onchange = e => S.auto = e.target.checked;
 $('hapt').onchange = e => setHaptics(e.target.checked);
 $('snd').onchange = e => setSound(e.target.checked);
 S.narr = true;
-$('narr').onchange = e => { S.narr = e.target.checked; if (!S.narr) stopSpeaking(); };
-const say = t => { if (S.narr) speak(t); };
-setTimeout(() => { if (!canSpeak()) { $('voiceNote').hidden = false; $('voiceNote').textContent = 'المتصفح لا يدعم التعليق الصوتي.'; } else if (!arabicVoice()) { $('voiceNote').hidden = false; $('voiceNote').textContent = 'لم نجد صوتًا عربيًا في هذا الجهاز، فقد يُقرأ التعليق بصوت آخر.'; } }, 1500);
-const STEP = { intent: c => c === 'door' ? 'حركة مقصودة لفتح الباب، وهو أمر حساس.' : 'حركة مقصودة لتشغيل الإضاءة.', intentTremor: c => c === 'door' ? 'حركة مقصودة لفتح الباب، مع وجود رعشة.' : 'حركة مقصودة مع وجود رعشة.', tremor: () => 'الآن رعشة غير مقصودة.', ambiguous: () => 'حركة غير واضحة.', bump: () => 'ارتطام عشوائي باليد.' };
-const DEC = { accept: 'الثقة عالية، فنُفِّذ الأمر.', reject: 'تجاهل السوار الحركة، ولم يُنفَّذ شيء.', cancel: 'أُلغي الأمر، ولم يُنفَّذ شيء.', confirm: 'الثقة متوسطة، فطلب السوار التأكيد.', confirmed: 'ثبّت المستخدم الحركة، فنُفِّذ الأمر.' };
+$('narr').onchange = e => { S.narr = e.target.checked; if (!S.narr) clearClips(); };
+const say = k => { if (S.narr) queueClip(k); };
+const speaking = clipBusy, stopSpeaking = clearClips;
+const STEP = { intent: c => 'step_intent_' + c, intentTremor: c => 'step_intentTremor_' + c, tremor: () => 'step_tremor', ambiguous: () => 'step_ambiguous', bump: () => 'step_bump' };
+const DEC = { accept: 'dec_accept', reject: 'dec_reject', cancel: 'dec_cancel', confirm: 'dec_confirm', confirmed: 'dec_confirmed' };
+preloadClips(['demo_intro', 'step_intent_lamp', 'step_intent_door', 'step_intentTremor_door', 'step_tremor', 'step_ambiguous', 'step_bump', ...Object.values(DEC)]);
 document.querySelectorAll('.act').forEach(btn => btn.addEventListener('click', () => start(btn.dataset.ep)));
 document.addEventListener('keydown', e => { if (e.target.matches('input,textarea')) return; const map = { '1': 'intent', '2': 'intentTremor', '3': 'tremor', '4': 'ambiguous', '5': 'bump' }; if (map[e.key]) start(map[e.key]); });
 
@@ -563,7 +563,7 @@ function renderCalib() {
 // ---------- demo script for exhibitions ----------
 const DEMO = [['lamp', 'intent'], ['lamp', 'tremor'], ['lamp', 'ambiguous'], ['lamp', 'intent'], ['lamp', 'bump'], ['door', 'intentTremor'], ['door', 'intent'], ['lamp', 'tremor']];
 let di = 0;
-$('demoBtn').onclick = () => { S.demo = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo); $('demoBtn').textContent = S.demo ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'; S.idle = 1.2; if (S.demo) { di = 0; say('مرحبًا بك في محاكي مَجاز. سنعرض الآن كيف يميّز السوار الحركة المقصودة من غير المقصودة، ويقرر التنفيذ أو طلب التأكيد أو التجاهل.'); } else stopSpeaking(); };
+$('demoBtn').onclick = () => { S.demo = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo); $('demoBtn').textContent = S.demo ? 'إيقاف العرض التلقائي' : 'تشغيل العرض التلقائي'; S.idle = 1.2; if (S.demo) { di = 0; say('demo_intro'); } else stopSpeaking(); };
 $('resetBtn').onclick = () => location.reload();
 $('fsBtn').onclick = () => { const el = $('sim'); if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); };
 

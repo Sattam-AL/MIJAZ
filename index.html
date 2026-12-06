@@ -114,7 +114,7 @@
       <p class="lead">مَجاز سوار ذكي يقرأ حركة الساعد ونشاط العضلات، ويميّز بالذكاء الاصطناعي الحركة المقصودة من الرعشة والحركة العشوائية؛ ليتفاعل من يواجهون صعوبات حركية مع أجهزتهم باستقلالية وأمان.</p>
       <div class="actions">
         <a class="btn btn-primary" href="simulator.html">جرّب المحاكي</a>
-        <button class="btn btn-ghost" id="listenBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>استمع إلى التعريف</span></button>
+        <button class="btn btn-ghost" id="listenBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>استمع إلى التعريف (إنجليزي)</span></button>
       </div>
       <p class="context"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z"/></svg>مشارك في معرض الابتكار الصحي السابع، مسار الابتكار الصحي</p>
     </div>
@@ -295,7 +295,7 @@
 <footer id="foot"></footer>
 
 <script type="module">
-import { reduceMotion, vibrate, speak, stopSpeaking, canSpeak } from './assets/js/common.js';
+import { reduceMotion, vibrate, playClip, stopClip, preloadClips } from './assets/js/common.js';
 import { MotionSim, TraceView, features, classify, decide, FS } from './assets/js/signal.js';
 import { mountBracelet } from './assets/js/bracelet3d.js';
 
@@ -339,16 +339,13 @@ if (reduceMotion) {
 }
 
 // spoken introduction (device voice)
-const INTRO = ['مَجاز سوار ذكي قابل للارتداء، يساعد من يواجهون صعوبات في التحكم الحركي أو الرعشة على التفاعل مع أجهزتهم باستقلالية وأمان.',
-  'يقرأ السوار حركة الساعد ونشاط العضلات، ويميّز نموذج ذكاء اصطناعي يعمل داخله الحركة المقصودة من الرعشة والحركة العشوائية.',
-  'إذا كانت الثقة عالية نُفِّذ الأمر، وإذا كانت متوسطة طلب السوار التأكيد، وإذا كانت منخفضة تجاهل الحركة. ويُخبر المستخدم بالنتيجة عبر الاهتزاز.',
-  'ويتكيّف السوار مع كل مستخدم من خلال معايرة شخصية قصيرة. جرّب المحاكي لترى ذلك بنفسك.'];
+const INTRO = ['intro_1', 'intro_2', 'intro_3', 'intro_4'];
 const lb = document.getElementById('listenBtn');
-if (!canSpeak()) lb.hidden = true;
+lb.addEventListener('pointerenter', () => preloadClips(INTRO), { once: true });
 lb.addEventListener('click', () => {
-  if (lb.getAttribute('aria-pressed') === 'true') { stopSpeaking(); lb.setAttribute('aria-pressed', 'false'); lb.querySelector('span').textContent = 'استمع إلى التعريف'; return; }
+  if (lb.getAttribute('aria-pressed') === 'true') { stopClip(); lb.setAttribute('aria-pressed', 'false'); lb.querySelector('span').textContent = 'استمع إلى التعريف (إنجليزي)'; return; }
   lb.setAttribute('aria-pressed', 'true'); lb.querySelector('span').textContent = 'إيقاف الاستماع';
-  let i = 0; const next = () => { if (lb.getAttribute('aria-pressed') !== 'true') return; if (i >= INTRO.length) { lb.setAttribute('aria-pressed', 'false'); lb.querySelector('span').textContent = 'استمع إلى التعريف'; return; } speak(INTRO[i++], next); };
+  let i = 0; const next = () => { if (lb.getAttribute('aria-pressed') !== 'true') return; if (i >= INTRO.length) { lb.setAttribute('aria-pressed', 'false'); lb.querySelector('span').textContent = 'استمع إلى التعريف (إنجليزي)'; return; } playClip(INTRO[i++], next); };
   next();
 });
 
